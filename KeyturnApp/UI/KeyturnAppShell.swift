@@ -7,6 +7,26 @@ private struct PageScrollOffsetKey: PreferenceKey {
     }
 }
 
+private struct PagerScrollOffsetModifier: ViewModifier {
+    let pageWidth: CGFloat
+    let onProgress: (CGFloat) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: CGFloat.self) { geo in
+                let width = max(1, geo.containerSize.width)
+                return (geo.contentOffset.x - geo.contentInsets.leading) / width
+            } action: { _, newValue in
+                onProgress(newValue)
+            }
+        } else {
+            content.onPreferenceChange(PageScrollOffsetKey.self) { progress in
+                onProgress(progress)
+            }
+        }
+    }
+}
+
 public struct KeyturnAppShell: View {
     @Bindable var viewModel: KeyturnViewModel
     @State private var showAddSheet = false
@@ -25,6 +45,7 @@ public struct KeyturnAppShell: View {
                         selectedTab: viewModel.selectedTab,
                         pendingCount: viewModel.pendingApprovals.count + viewModel.multiKeyEvents.count,
                         onSelectTab: { tab in
+                            dragScrollProgress = CGFloat(tab)
                             withAnimation(.easeInOut(duration: 0.24)) {
                                 viewModel.selectedTab = tab
                                 activeTabBinding = tab
@@ -83,7 +104,9 @@ public struct KeyturnAppShell: View {
                                         }
                                     },
                                     onSimulateRequest: { viewModel.triggerSimulatedApproval(kind: $0) },
-                                    onSimulateMultiKey: viewModel.triggerSimulatedMultiKeyUnlock
+                                    onSimulateMultiKey: viewModel.triggerSimulatedMultiKeyUnlock,
+                                    needsNotificationPermission: viewModel.needsNotificationPermission,
+                                    onRequestNotificationPermission: viewModel.requestNotificationPermission
                                 )
                                 .frame(width: pageWidth)
                                 .id(1)
@@ -139,15 +162,14 @@ public struct KeyturnAppShell: View {
                         .coordinateSpace(name: "pager")
                         .scrollTargetBehavior(.paging)
                         .scrollPosition(id: $activeTabBinding)
-                        .onPreferenceChange(PageScrollOffsetKey.self) { progress in
-                            dragScrollProgress = progress
-                        }
+                        .modifier(PagerScrollOffsetModifier(pageWidth: pageWidth) { dragScrollProgress = $0 })
                         .onChange(of: activeTabBinding) { _, newValue in
                             if let newValue, newValue != viewModel.selectedTab {
                                 viewModel.selectedTab = newValue
                             }
                         }
                         .onChange(of: viewModel.selectedTab) { _, newValue in
+                            dragScrollProgress = CGFloat(newValue)
                             if activeTabBinding != newValue {
                                 withAnimation(.easeInOut(duration: 0.24)) {
                                     activeTabBinding = newValue
@@ -241,18 +263,25 @@ private struct ZuneHeaderAndPivotStrip: View {
 
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 24) {
-                        pivotButton(label: "codes", index: 0, badge: 0)
-                        pivotButton(label: "approvals", index: 1, badge: pendingCount)
-                        pivotButton(label: "activity", index: 2, badge: 0)
-                        pivotButton(label: "settings", index: 3, badge: 0)
+                    HStack(spacing: 0) {
+                        Color.clear.frame(width: 20, height: 1).id("pivot_start")
+                        HStack(alignment: .bottom, spacing: 24) {
+                            pivotButton(label: "codes", index: 0, badge: 0)
+                            pivotButton(label: "approvals", index: 1, badge: pendingCount)
+                            pivotButton(label: "activity", index: 2, badge: 0)
+                            pivotButton(label: "settings", index: 3, badge: 0)
+                        }
+                        Color.clear.frame(width: 20, height: 1).id("pivot_end")
                     }
-                    .padding(.horizontal, 20)
                     .padding(.top, 10)
                 }
                 .onChange(of: selectedTab) { _, newTab in
                     withAnimation(.easeInOut(duration: 0.22)) {
-                        proxy.scrollTo(newTab, anchor: newTab >= 2 ? .trailing : .leading)
+                        if newTab >= 2 {
+                            proxy.scrollTo("pivot_end", anchor: .trailing)
+                        } else {
+                            proxy.scrollTo("pivot_start", anchor: .leading)
+                        }
                     }
                 }
             }

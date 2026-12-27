@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 private enum AddAccountPane: Equatable {
@@ -191,9 +192,19 @@ private struct MetroSubPaneHeader: View {
     }
 }
 
+private enum CameraAuthState {
+    case checking
+    case authorized
+    case denied
+    case unavailable
+}
+
 private struct ScanQrPane: View {
     let onBack: () -> Void
     let onScanned: (String) -> Void
+
+    @State private var authState: CameraAuthState = .checking
+    @State private var cameraError: String? = nil
 
     var body: some View {
         VStack(spacing: 12) {
@@ -201,27 +212,110 @@ private struct ScanQrPane: View {
 
             ZStack {
                 ZunePalette.black
-                Rectangle().stroke(ZunePalette.hairline, lineWidth: 1)
-                CornerReticle()
-                    .stroke(ZunePalette.magenta, lineWidth: 2.5)
-                    .padding(28)
-                VStack(spacing: 8) {
-                    Image(systemName: "qrcode.viewfinder")
-                        .font(.system(size: 36))
-                        .foregroundStyle(ZunePalette.inkMuted)
-                    Text("Point camera at QR code")
-                        .font(.system(size: 13))
-                        .foregroundStyle(ZunePalette.inkMuted)
-                }
-            }
-            .aspectRatio(1.25, contentMode: .fit)
-            .frame(maxWidth: .infinity)
 
-            Text("Camera scanning is available on physical iOS hardware. Use Paste Code in Simulator.")
-                .font(.system(size: 12))
-                .foregroundStyle(ZunePalette.inkMuted)
-                .multilineTextAlignment(.center)
+                switch authState {
+                case .authorized:
+                    QrCameraScannerView(
+                        onScanned: onScanned,
+                        onError: { cameraError = $0 }
+                    )
+                case .checking:
+                    VStack(spacing: 10) {
+                        ProgressView()
+                            .tint(ZunePalette.magenta)
+                        Text("Starting camera...")
+                            .font(.system(size: 13))
+                            .foregroundStyle(ZunePalette.inkMuted)
+                    }
+                case .denied:
+                    VStack(spacing: 10) {
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 32))
+                            .foregroundStyle(ZunePalette.inkMuted)
+                        Text("Camera access is disabled")
+                            .font(.system(size: 14))
+                            .foregroundStyle(ZunePalette.inkPrimary)
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        .buttonStyle(ZuneOutlineButtonStyle(borderColor: ZunePalette.magenta, foreground: ZunePalette.inkPrimary))
+                        .padding(.horizontal, 48)
+                    }
+                case .unavailable:
+                    VStack(spacing: 8) {
+                        Image(systemName: "qrcode.viewfinder")
+                            .font(.system(size: 36))
+                            .foregroundStyle(ZunePalette.inkMuted)
+                        Text("Camera unavailable in Simulator")
+                            .font(.system(size: 13))
+                            .foregroundStyle(ZunePalette.inkMuted)
+                    }
+                }
+
+                if authState == .authorized || authState == .checking || authState == .unavailable {
+                    CornerReticle()
+                        .stroke(ZunePalette.magenta, lineWidth: 2.5)
+                        .padding(28)
+                }
+
+                Rectangle().stroke(ZunePalette.hairline, lineWidth: 1)
+            }
+            .aspectRatio(1.0, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .clipped()
+
+            if let cameraError {
+                Text(cameraError)
+                    .font(.system(size: 12))
+                    .foregroundStyle(ZunePalette.denyRed)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text(footerText)
+                    .font(.system(size: 12))
+                    .foregroundStyle(ZunePalette.inkMuted)
+                    .multilineTextAlignment(.center)
+            }
         }
+        .task {
+            await resolveCameraAuthorization()
+        }
+    }
+
+    private var footerText: String {
+        switch authState {
+        case .checking:
+            return "Requesting camera access..."
+        case .authorized:
+            return "Point camera at an otpauth://, keyturn://, or server pairing QR."
+        case .denied:
+            return "Enable Camera access in Settings to scan QR codes."
+        case .unavailable:
+            return "Use Paste Code or Enter Code Manually in Simulator."
+        }
+    }
+
+    private func resolveCameraAuthorization() async {
+        #if targetEnvironment(simulator)
+        authState = .unavailable
+        #else
+        if AVCaptureDevice.default(for: .video) == nil {
+            authState = .unavailable
+        } else {
+            switch AVCaptureDevice.authorizationStatus(for: .video) {
+            case .authorized:
+                authState = .authorized
+            case .notDetermined:
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                authState = granted ? .authorized : .denied
+            case .denied, .restricted:
+                authState = .denied
+            @unknown default:
+                authState = .denied
+            }
+        }
+        #endif
     }
 }
 

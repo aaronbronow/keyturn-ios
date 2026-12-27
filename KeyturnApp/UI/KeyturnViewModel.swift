@@ -108,12 +108,18 @@ public final class KeyturnViewModel {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(4))
                 guard let self else { break }
-                guard let ledger = self.currentLedger(),
-                      ledger.transportKind != .demo,
-                      let url = ledger.directUrl, !url.isEmpty,
-                      !self.isBusy else { continue }
-                await self.syncLedger(ledger, showStatusBanner: false)
+                guard !self.isBusy else { continue }
+                await self.syncAllPairedLedgers()
             }
+        }
+    }
+
+    public func syncAllPairedLedgers() async {
+        let targets = ledgers.filter {
+            $0.transportKind != .demo && !($0.directUrl ?? "").isEmpty
+        }
+        for ledger in targets {
+            await syncLedger(ledger, showStatusBanner: false)
         }
     }
 
@@ -426,6 +432,7 @@ public final class KeyturnViewModel {
                 persistedCache.ledgers = ledgers
                 accountStore.save(persistedCache)
                 selectLedger(ledger.id)
+                requestNotificationPermissionIfNotDetermined()
                 statusBanner = "Paired node \(label)"
             }
         } catch {
@@ -493,6 +500,7 @@ public final class KeyturnViewModel {
         persistedCache.ledgers = ledgers
         accountStore.save(persistedCache)
         selectLedger(id)
+        requestNotificationPermissionIfNotDetermined()
         Task { await syncLedger(ledger, showStatusBanner: true) }
     }
 
@@ -531,7 +539,15 @@ public final class KeyturnViewModel {
     }
 
     public func requestNotificationPermission() {
-        KeyturnNotificationManager.shared.requestPermission { [weak self] granted in
+        KeyturnNotificationManager.shared.requestPermissionOrOpenSettings { [weak self] granted in
+            Task { @MainActor in
+                self?.needsNotificationPermission = !granted
+            }
+        }
+    }
+
+    public func requestNotificationPermissionIfNotDetermined() {
+        KeyturnNotificationManager.shared.requestPermissionIfNotDetermined { [weak self] granted in
             Task { @MainActor in
                 self?.needsNotificationPermission = !granted
             }

@@ -27,51 +27,45 @@ public enum ZunePalette {
     )
 }
 
-private struct PrismRaySpec {
-    let startX: CGFloat
-    let startY: CGFloat
-    let endX: CGFloat
-    let endY: CGFloat
-    let coreWidth: CGFloat
-    let baseAlpha: CGFloat
-    let phaseOffset: Double
-    let driftScale: CGFloat
-    let depth: CGFloat
-    let warmFirst: Bool
+private final class SmoothProgressState {
+    var current: CGFloat = 0
+    var lastTimestamp: TimeInterval = 0
+
+    func step(toward target: CGFloat, now: TimeInterval) -> CGFloat {
+        if lastTimestamp == 0 {
+            current = target
+            lastTimestamp = now
+            return current
+        }
+        let dt = min(0.05, max(0.0, now - lastTimestamp))
+        lastTimestamp = now
+        let factor = CGFloat(1.0 - exp(-dt * 12.0))
+        current += (target - current) * factor
+        if abs(target - current) < 0.0005 {
+            current = target
+        }
+        return current
+    }
 }
 
-// Concentric Gaussian width multipliers and alpha weights (100% GPU-native Metal Canvas)
-private let gaussianLayers: [(CGFloat, CGFloat)] = [
-    (3.80, 0.045),
-    (2.90, 0.065),
-    (2.15, 0.095),
-    (1.55, 0.135),
-    (1.08, 0.185),
-    (0.70, 0.240),
-    (0.38, 0.310),
-]
-
-/// Left-leaning narrow optical prism caustics matching Android's Theme.kt exactly.
-/// Foreground (long) rays carry high depth (1.10–1.40); distant (short) glints stay anchored (0.20–0.28).
-private let prismRays: [PrismRaySpec] = [
-    PrismRaySpec(startX: 0.78, startY: 0.06, endX: 1.06, endY: 0.50, coreWidth: 7.5, baseAlpha: 0.58, phaseOffset: 0.0, driftScale: 1.00, depth: 1.35, warmFirst: true),
-    PrismRaySpec(startX: 0.20, startY: 0.08, endX: 0.52, endY: 0.36, coreWidth: 6.5, baseAlpha: 0.48, phaseOffset: 1.7, driftScale: 0.85, depth: 1.10, warmFirst: true),
-    PrismRaySpec(startX: -0.05, startY: 0.02, endX: 0.28, endY: 0.37, coreWidth: 7.5, baseAlpha: 0.54, phaseOffset: 3.1, driftScale: 0.90, depth: 1.25, warmFirst: false),
-    PrismRaySpec(startX: 0.16, startY: 0.61, endX: 0.57, endY: 1.00, coreWidth: 8.0, baseAlpha: 0.64, phaseOffset: 4.6, driftScale: 1.10, depth: 1.40, warmFirst: true),
-    PrismRaySpec(startX: 0.41, startY: 0.53, endX: 0.51, endY: 0.66, coreWidth: 4.5, baseAlpha: 0.40, phaseOffset: 2.4, driftScale: 0.40, depth: 0.24, warmFirst: true),
-    PrismRaySpec(startX: 0.64, startY: 0.55, endX: 0.72, endY: 0.70, coreWidth: 4.0, baseAlpha: 0.32, phaseOffset: 5.2, driftScale: 0.35, depth: 0.20, warmFirst: false),
-    PrismRaySpec(startX: 0.71, startY: 0.76, endX: 0.81, endY: 0.87, coreWidth: 4.5, baseAlpha: 0.30, phaseOffset: 0.9, driftScale: 0.45, depth: 0.28, warmFirst: true),
-]
-
 /// Obsidian backdrop with subtle diagonal pinstripes enhanced by animated optical prism caustics.
-/// Cold-start settles for 160ms, then eases a solid grey-white incident beam into the dispersed rays.
+/// Driven by the shared canonical `prism-caustics.json` specification so beats, timing,
+/// framing, and resolution-scaled stroke weights stay aligned across iOS and Android.
 public struct ZunePrismBackground<Content: View>: View {
     private let scrollProgress: CGFloat
+    private let spec: PrismCausticsSpec
     private let content: Content
     @State private var launchTime: Date = .now
+    @State private var hasAppeared = false
+    @State private var progressTracker = SmoothProgressState()
 
-    public init(scrollProgress: CGFloat = 0, @ViewBuilder content: () -> Content) {
+    public init(
+        scrollProgress: CGFloat = 0,
+        spec: PrismCausticsSpec = .load(),
+        @ViewBuilder content: () -> Content
+    ) {
         self.scrollProgress = scrollProgress
+        self.spec = spec
         self.content = content()
     }
 
@@ -81,19 +75,25 @@ public struct ZunePrismBackground<Content: View>: View {
 
             TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
                 let elapsed = max(0, timeline.date.timeIntervalSince(launchTime))
-                let intro = Self.introEase(elapsed: elapsed)
-                let driftPhase = (elapsed.truncatingRemainder(dividingBy: 20.0) / 20.0) * 2.0 * .pi
-                let shimmerPhase = (elapsed.truncatingRemainder(dividingBy: 13.0) / 13.0) * 2.0 * .pi
-                let clampedProgress = min(3, max(0, scrollProgress))
+                let intro = Self.introEase(elapsed: elapsed, beats: spec.beats)
+                let driftSec = Double(spec.beats.driftPeriodMs) / 1000.0
+                let shimmerSec = Double(spec.beats.shimmerPeriodMs) / 1000.0
+                let driftPhase = (elapsed.truncatingRemainder(dividingBy: driftSec) / driftSec) * 2.0 * .pi
+                let shimmerPhase = (elapsed.truncatingRemainder(dividingBy: shimmerSec) / shimmerSec) * 2.0 * .pi
+                let clampedProgress = progressTracker.step(
+                    toward: min(3, max(0, scrollProgress)),
+                    now: elapsed
+                )
 
                 Canvas { context, size in
                     let w = size.width
                     let h = size.height
 
                     // 1. Subtle diagonal Zune pinstripe hairlines
-                    let pinstripeAlpha = min(1, max(0, (intro - 0.25) / 0.75))
+                    let pFadeStart = spec.beats.pinstripeFadeStart
+                    let pinstripeAlpha = min(1, max(0, (intro - pFadeStart) / max(0.01, 1 - pFadeStart)))
                     if pinstripeAlpha > 0.01 {
-                        let px = -clampedProgress * (w * 0.03)
+                        let px = -clampedProgress * (w * spec.motion.pinstripeParallaxFrac)
                         var p1 = Path()
                         p1.move(to: CGPoint(x: w * 0.15 + px, y: 0))
                         p1.addLine(to: CGPoint(x: w + px, y: h * 0.48))
@@ -114,16 +114,17 @@ public struct ZunePrismBackground<Content: View>: View {
                     screenCtx.blendMode = .screen
 
                     // 2. Solid incident grey-white beam extending past viewport edges
-                    if intro < 0.58 {
-                        Self.drawIncidentWhiteBeam(in: &screenCtx, size: size, intro: intro)
+                    if intro < spec.beats.beamFadeEnd {
+                        Self.drawIncidentWhiteBeam(in: &screenCtx, size: size, spec: spec, intro: intro)
                     }
 
                     // 3. Dispersed left-leaning optical prism caustics with aperture parallax
-                    if intro > 0.06 {
-                        for ray in prismRays {
+                    if intro > spec.beats.rayAppearStart {
+                        for ray in spec.rays {
                             Self.drawPrismRay(
                                 in: &screenCtx,
                                 size: size,
+                                spec: spec,
                                 ray: ray,
                                 intro: intro,
                                 driftPhase: driftPhase,
@@ -140,26 +141,35 @@ public struct ZunePrismBackground<Content: View>: View {
             content
         }
         .onAppear {
-            launchTime = .now
+            if !hasAppeared {
+                hasAppeared = true
+                launchTime = .now
+            }
         }
     }
 
-    private static func introEase(elapsed: TimeInterval) -> CGFloat {
-        let settle = 0.16
-        let duration = 1.15
+    private static func introEase(elapsed: TimeInterval, beats: PrismBeatsSpec) -> CGFloat {
+        let settle = Double(beats.introSettleMs) / 1000.0
+        let duration = max(0.05, Double(beats.introDurationMs) / 1000.0)
         if elapsed <= settle { return 0 }
         let t = min(1.0, (elapsed - settle) / duration)
         // FastOutSlowIn cubic approximation
         return CGFloat(1.0 - pow(1.0 - t, 3.0))
     }
 
-    private static func drawIncidentWhiteBeam(in context: inout GraphicsContext, size: CGSize, intro: CGFloat) {
+    private static func drawIncidentWhiteBeam(
+        in context: inout GraphicsContext,
+        size: CGSize,
+        spec: PrismCausticsSpec,
+        intro: CGFloat
+    ) {
         let w = size.width
         let h = size.height
-        let start = CGPoint(x: w * 0.14, y: -h * 0.14)
-        let end = CGPoint(x: w * 0.86, y: h * 1.14)
+        let beam = spec.incidentBeam
+        let start = CGPoint(x: w * beam.startX, y: h * beam.startY)
+        let end = CGPoint(x: w * beam.endX, y: h * beam.endY)
 
-        let breakup = min(1, max(0, intro / 0.58))
+        let breakup = min(1, max(0, intro / max(0.01, spec.beats.beamFadeEnd)))
         let fadeOut = min(1, max(0, 1 - breakup * breakup))
         let baseWidth = 3.5 + breakup * 14.0
 
@@ -187,6 +197,7 @@ public struct ZunePrismBackground<Content: View>: View {
     private static func drawPrismRay(
         in context: inout GraphicsContext,
         size: CGSize,
+        spec: PrismCausticsSpec,
         ray: PrismRaySpec,
         intro: CGFloat,
         driftPhase: Double,
@@ -195,28 +206,22 @@ public struct ZunePrismBackground<Content: View>: View {
     ) {
         let w = size.width
         let h = size.height
-        let cx = w * 0.5
-        let cy = h * 0.5
 
-        // Pure depth-weighted aperture expansion (foreground sweeps strongly, distant stays anchored)
-        let apertureScale = 1.0 + pageProgress * 0.20 * ray.depth
-        func project(_ fx: CGFloat, _ fy: CGFloat) -> CGPoint {
-            let rx = w * fx - cx
-            let ry = h * fy - cy
-            return CGPoint(x: cx + rx * apertureScale, y: cy + ry * apertureScale)
-        }
+        let projected = spec.projectRay(ray, pageProgress: pageProgress, width: w, height: h)
+        let targetP0 = CGPoint(x: projected.x0, y: projected.y0)
+        let targetP1 = CGPoint(x: projected.x1, y: projected.y1)
 
-        let targetP0 = project(ray.startX, ray.startY)
-        let targetP1 = project(ray.endX, ray.endY)
-
-        let beamStart = CGPoint(x: w * 0.14, y: -h * 0.14)
-        let beamEnd = CGPoint(x: w * 0.86, y: h * 1.14)
-        let t0 = min(0.90, max(0.05, (ray.startY + 0.14) / 1.28))
-        let t1 = min(0.95, max(0.10, (ray.endY + 0.14) / 1.28))
+        let beam = spec.incidentBeam
+        let beamStart = CGPoint(x: w * beam.startX, y: h * beam.startY)
+        let beamEnd = CGPoint(x: w * beam.endX, y: h * beam.endY)
+        let spanY = max(0.01, beam.endY - beam.startY)
+        let t0 = min(0.90, max(0.05, (ray.startY - beam.startY) / spanY))
+        let t1 = min(0.95, max(0.10, (ray.endY - beam.startY) / spanY))
         let originP0 = CGPoint(x: beamStart.x + (beamEnd.x - beamStart.x) * t0, y: beamStart.y + (beamEnd.y - beamStart.y) * t0)
         let originP1 = CGPoint(x: beamStart.x + (beamEnd.x - beamStart.x) * t1, y: beamStart.y + (beamEnd.y - beamStart.y) * t1)
 
-        let spreadT = min(1, max(0, (intro - 0.08) / 0.92))
+        let spreadStart = spec.beats.raySpreadStart
+        let spreadT = min(1, max(0, (intro - spreadStart) / max(0.01, 1 - spreadStart)))
         let p0 = CGPoint(x: originP0.x + (targetP0.x - originP0.x) * spreadT, y: originP0.y + (targetP0.y - originP0.y) * spreadT)
         let p1 = CGPoint(x: originP1.x + (targetP1.x - originP1.x) * spreadT, y: originP1.y + (targetP1.y - originP1.y) * spreadT)
 
@@ -228,8 +233,8 @@ public struct ZunePrismBackground<Content: View>: View {
         let nx = -uy
         let ny = ux
 
-        let axialGlide = CGFloat(sin(driftPhase + ray.phaseOffset)) * (h * 0.028) * ray.driftScale * spreadT
-        let lateralSway = CGFloat(cos(driftPhase * 0.5 + ray.phaseOffset)) * (w * 0.006) * ray.driftScale * spreadT
+        let axialGlide = CGFloat(sin(driftPhase + ray.phaseOffset)) * (h * spec.motion.axialGlideHeightFrac) * ray.driftScale * spreadT
+        let lateralSway = CGFloat(cos(driftPhase * 0.5 + ray.phaseOffset)) * (w * spec.motion.lateralSwayWidthFrac) * ray.driftScale * spreadT
         let sx = ux * axialGlide + nx * lateralSway
         let sy = uy * axialGlide + ny * lateralSway
 
@@ -237,10 +242,10 @@ public struct ZunePrismBackground<Content: View>: View {
         let end = CGPoint(x: p1.x + sx, y: p1.y + sy)
 
         let breathe = 0.80 + 0.20 * CGFloat(sin(shimmerPhase + ray.phaseOffset * 1.3))
-        let introAlpha = min(1, max(0, (intro - 0.06) / 0.34))
+        let introAlpha = min(1, max(0, (intro - spec.beats.rayAppearStart) / max(0.01, spec.beats.rayAppearDuration)))
         let alpha = min(0.72, max(0.02, ray.baseAlpha * breathe * introAlpha))
 
-        let chromaMix = min(1, max(0, (intro - 0.14) / 0.52))
+        let chromaMix = min(1, max(0, (intro - spec.beats.chromaMixStart) / max(0.01, spec.beats.chromaMixDuration)))
         func blended(_ r: Double, _ g: Double, _ b: Double, _ weight: CGFloat) -> Color {
             let ir = 216.0 / 255.0
             let ig = 222.0 / 255.0
@@ -278,14 +283,17 @@ public struct ZunePrismBackground<Content: View>: View {
             ]
         }
 
-        let widthBoost = (1.0 + (1.0 - spreadT) * 1.15) * (1.0 + pageProgress * 0.08)
-        let coreWidth = ray.coreWidth * widthBoost
+        let widthBoost = (1.0 + (1.0 - spreadT) * spec.motion.breakupWidthBoost) * (1.0 + pageProgress * spec.motion.apertureBokehBoost)
+        let resScale = spec.resolutionWidthScale(minDimension: min(w, h))
+        let coreWidth = ray.coreWidth * resScale * widthBoost
 
         var path = Path()
         path.move(to: start)
         path.addLine(to: end)
 
-        for (widthMult, weight) in gaussianLayers {
+        for layer in spec.gaussianLayers {
+            let widthMult = layer.widthMult
+            let weight = layer.alphaWeight
             let layerColors: [Color] = spectrumStops.map { s in
                 s.3 == 0 ? .clear : blended(s.0, s.1, s.2, s.3 * weight)
             }

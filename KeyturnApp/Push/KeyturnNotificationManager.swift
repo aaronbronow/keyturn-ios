@@ -1,5 +1,6 @@
 import BackgroundTasks
 import Foundation
+import UIKit
 import UserNotifications
 
 /// Manages APNs/local notification categories, Time Sensitive alerts, tap-to-open routing
@@ -13,6 +14,7 @@ public final class KeyturnNotificationManager: NSObject, UNUserNotificationCente
     public static let categoryStatus = "aicomputer_status"
 
     public var onOpenApprovalsRequested: (@MainActor () -> Void)?
+    public var onBackgroundRefreshRequested: (@Sendable () async -> Void)?
 
     public func configureCategories() {
         let center = UNUserNotificationCenter.current()
@@ -41,9 +43,40 @@ public final class KeyturnNotificationManager: NSObject, UNUserNotificationCente
 
     public func requestPermission(completion: @escaping @Sendable (Bool) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(
-            options: [.alert, .sound, .badge, .timeSensitive]
+            options: [.alert, .sound, .badge]
         ) { granted, _ in
             completion(granted)
+        }
+    }
+
+    public func requestPermissionIfNotDetermined(completion: @escaping @Sendable (Bool) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                self?.requestPermission(completion: completion)
+            case .authorized, .provisional, .ephemeral:
+                completion(true)
+            default:
+                completion(false)
+            }
+        }
+    }
+
+    public func requestPermissionOrOpenSettings(completion: @escaping @Sendable (Bool) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                self?.requestPermission(completion: completion)
+            case .denied:
+                Task { @MainActor in
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                    completion(false)
+                }
+            default:
+                completion(true)
+            }
         }
     }
 
@@ -114,7 +147,7 @@ public final class KeyturnNotificationManager: NSObject, UNUserNotificationCente
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        [.banner, .list, .sound]
     }
 
     public func userNotificationCenter(

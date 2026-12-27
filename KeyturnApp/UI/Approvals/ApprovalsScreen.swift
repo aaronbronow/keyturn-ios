@@ -12,10 +12,23 @@ public struct ApprovalsScreen: View {
     let onMultiKeyTurn: (MultiKeyEventState, String) -> Void
     let onSimulateRequest: (ApprovalKind) -> Void
     let onSimulateMultiKey: () -> Void
+    var needsNotificationPermission: Bool = false
+    var onRequestNotificationPermission: () -> Void = {}
 
     public var body: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
+                if needsNotificationPermission {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button("Enable approval notifications", action: onRequestNotificationPermission)
+                            .buttonStyle(ZuneOutlineButtonStyle(borderColor: ZunePalette.orange, foreground: ZunePalette.orange))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    Rectangle().fill(ZunePalette.hairline).frame(height: 1)
+                }
+
                 if approvals.isEmpty && multiKeyEvents.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("No pending approvals")

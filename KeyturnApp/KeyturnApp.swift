@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct KeyturnApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = KeyturnViewModel()
 
     init() {
@@ -11,8 +12,15 @@ struct KeyturnApp: App {
             forTaskWithIdentifier: KeyturnNotificationManager.bgRefreshTaskId,
             using: nil
         ) { task in
-            task.setTaskCompleted(success: true)
-            KeyturnNotificationManager.shared.scheduleBackgroundRefresh()
+            let syncTask = Task {
+                await KeyturnNotificationManager.shared.onBackgroundRefreshRequested?()
+                KeyturnNotificationManager.shared.scheduleBackgroundRefresh()
+                task.setTaskCompleted(success: true)
+            }
+            task.expirationHandler = {
+                syncTask.cancel()
+                task.setTaskCompleted(success: false)
+            }
         }
     }
 
@@ -31,8 +39,16 @@ struct KeyturnApp: App {
                         viewModel.selectedTab = 1
                         viewModel.refreshSelectedLedger()
                     }
+                    KeyturnNotificationManager.shared.onBackgroundRefreshRequested = { [viewModel] in
+                        await viewModel.syncAllPairedLedgers()
+                    }
                     viewModel.refreshNotificationPermission()
                     KeyturnNotificationManager.shared.scheduleBackgroundRefresh()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active {
+                        viewModel.refreshNotificationPermission()
+                    }
                 }
         }
     }

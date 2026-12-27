@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "beats": {
+    "introSettleMs": 160,
+    "introDurationMs": 1150,
+    "beamFadeEnd": 0.58,
+    "rayAppearStart": 0.06,
+    "rayAppearDuration": 0.34,
+    "raySpreadStart": 0.08,
+    "chromaMixStart": 0.14,
+    "chromaMixDuration": 0.52,
+    "pinstripeFadeStart": 0.25,
+    "driftPeriodMs": 20000,
+    "shimmerPeriodMs": 13000
+  },
+  "motion": {
+    "apertureScaleCoeff": 0.14,
+    "pinstripeParallaxFrac": 0.03,
+    "axialGlideHeightFrac": 0.028,
+    "lateralSwayWidthFrac": 0.006,
+    "breakupWidthBoost": 1.15,
+    "apertureBokehBoost": 0.08,
+    "referenceMinDimension": 390.0,
+    "minWidthScale": 0.85,
+    "maxWidthScale": 1.85
+  },
+  "incidentBeam": {
+    "startX": 0.14,
+    "startY": -0.14,
+    "endX": 0.86,
+    "endY": 1.14
+  },
+  "gaussianLayers": [
+    { "widthMult": 3.80, "alphaWeight": 0.045 },
+    { "widthMult": 2.90, "alphaWeight": 0.065 },
+    { "widthMult": 2.15, "alphaWeight": 0.095 },
+    { "widthMult": 1.55, "alphaWeight": 0.135 },
+    { "widthMult": 1.08, "alphaWeight": 0.185 },
+    { "widthMult": 0.70, "alphaWeight": 0.240 },
+    { "widthMult": 0.38, "alphaWeight": 0.310 }
+  ],
+  "rays": [
+    { "id": "upper_right", "startX": 0.66, "startY": 0.10, "endX": 0.94, "endY": 0.52, "coreWidth": 7.5, "baseAlpha": 0.58, "phaseOffset": 0.0, "driftScale": 1.00, "depth": 0.95, "warmFirst": true },
+    { "id": "upper_left",  "startX": 0.20, "startY": 0.08, "endX": 0.52, "endY": 0.36, "coreWidth": 6.5, "baseAlpha": 0.48, "phaseOffset": 1.7, "driftScale": 0.85, "depth": 1.10, "warmFirst": true },
+    { "id": "far_left",    "startX": -0.05,"startY": 0.02, "endX": 0.28, "endY": 0.37, "coreWidth": 7.5, "baseAlpha": 0.54, "phaseOffset": 3.1, "driftScale": 0.90, "depth": 1.25, "warmFirst": false },
+    { "id": "lower_left",  "startX": 0.16, "startY": 0.61, "endX": 0.57, "endY": 1.00, "coreWidth": 8.0, "baseAlpha": 0.64, "phaseOffset": 4.6, "driftScale": 1.10, "depth": 1.40, "warmFirst": true },
+    { "id": "mid_glint_1", "startX": 0.41, "startY": 0.53, "endX": 0.51, "endY": 0.66, "coreWidth": 4.5, "baseAlpha": 0.40, "phaseOffset": 2.4, "driftScale": 0.40, "depth": 0.24, "warmFirst": true },
+    { "id": "mid_glint_2", "startX": 0.64, "startY": 0.55, "endX": 0.72, "endY": 0.70, "coreWidth": 4.0, "baseAlpha": 0.32, "phaseOffset": 5.2, "driftScale": 0.35, "depth": 0.20, "warmFirst": false },
+    { "id": "mid_glint_3", "startX": 0.71, "startY": 0.76, "endX": 0.81, "endY": 0.87, "coreWidth": 4.5, "baseAlpha": 0.30, "phaseOffset": 0.9, "driftScale": 0.45, "depth": 0.28, "warmFirst": true }
+  ]
+}
