@@ -30,6 +30,7 @@ private struct PagerScrollOffsetModifier: ViewModifier {
 public struct KeyturnAppShell: View {
     @Bindable var viewModel: KeyturnViewModel
     @State private var showAddSheet = false
+    @State private var showWatchRepoSheet = false
     @State private var dragScrollProgress: CGFloat = 0
     @State private var activeTabBinding: Int? = 0
 
@@ -114,6 +115,7 @@ public struct KeyturnAppShell: View {
                                 ActivityScreen(
                                     identity: viewModel.identity,
                                     ledgers: viewModel.ledgers,
+                                    hasRealPairedNode: viewModel.hasRealPairedNode,
                                     selectedLedgerId: viewModel.selectedLedgerId,
                                     blocks: viewModel.chainBlocks,
                                     verification: viewModel.chainVerification,
@@ -121,10 +123,19 @@ public struct KeyturnAppShell: View {
                                     liveSyncActive: viewModel.liveSyncActive,
                                     needsNotificationPermission: viewModel.needsNotificationPermission,
                                     rawChainYaml: viewModel.rawChainForSelectedLedger(),
+                                    watchedRepos: viewModel.watchedRepos,
+                                    refreshingRepoSlugs: viewModel.refreshingRepoSlugs,
                                     onSelectLedger: viewModel.selectLedger,
-                                    onRefresh: viewModel.refreshSelectedLedger,
+                                    onRefresh: {
+                                        viewModel.refreshSelectedLedger()
+                                        Task { await viewModel.refreshWatchedRepos(force: true) }
+                                    },
                                     onToggleRule: viewModel.toggleNotificationRule,
-                                    onRequestNotificationPermission: viewModel.requestNotificationPermission
+                                    onRequestNotificationPermission: viewModel.requestNotificationPermission,
+                                    onOpenWatchRepo: { showWatchRepoSheet = true },
+                                    onUnwatchRepo: viewModel.unwatchRepo,
+                                    onMarkRepoRead: viewModel.markRepoRead,
+                                    onTestPolicyGate: viewModel.triggerSimulatedPolicyGate
                                 )
                                 .frame(width: pageWidth)
                                 .id(2)
@@ -133,10 +144,15 @@ public struct KeyturnAppShell: View {
                                     identity: viewModel.identity,
                                     accounts: viewModel.accounts,
                                     ledgers: viewModel.ledgers,
+                                    watchedRepos: viewModel.watchedRepos,
+                                    repoNotificationMode: viewModel.repoNotificationMode,
                                     enabledRuleIds: viewModel.enabledRuleIds,
                                     needsNotificationPermission: viewModel.needsNotificationPermission,
                                     onDeleteAccount: viewModel.deleteAccount,
                                     onDeleteLedger: viewModel.deleteLedger,
+                                    onUnwatchRepo: viewModel.unwatchRepo,
+                                    onOpenWatchRepo: { showWatchRepoSheet = true },
+                                    onSetRepoNotificationMode: viewModel.setRepoNotificationMode,
                                     onToggleRule: viewModel.toggleNotificationRule,
                                     onRequestNotificationPermission: viewModel.requestNotificationPermission,
                                     onCopyIdentity: { text in
@@ -227,11 +243,43 @@ public struct KeyturnAppShell: View {
                     onSubmitManual: { issuer, label, secret in
                         viewModel.addManualAccount(issuer: issuer, label: label, secret: secret)
                         showAddSheet = false
+                    },
+                    onWatchRepo: {
+                        showAddSheet = false
+                        showWatchRepoSheet = true
                     }
                 )
                 .transition(.opacity)
                 .zIndex(10)
             }
+
+            if !viewModel.hasCompletedWelcome {
+                WelcomeSbomFlowView(
+                    catalog: viewModel.sbomCatalog,
+                    onComplete: { slugs in
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            viewModel.completeWelcome(selectedSlugs: slugs)
+                        }
+                    },
+                    onSkip: {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            viewModel.skipWelcome()
+                        }
+                    }
+                )
+                .transition(.opacity)
+                .zIndex(20)
+            }
+        }
+        .sheet(isPresented: $showWatchRepoSheet) {
+            WatchRepoSheet(
+                catalog: viewModel.sbomCatalog,
+                watchedSlugs: Set(viewModel.watchedRepos.map { $0.slug.lowercased() }),
+                onWatch: { raw in
+                    await viewModel.watchRepo(raw)
+                },
+                onDismiss: { showWatchRepoSheet = false }
+            )
         }
     }
 }

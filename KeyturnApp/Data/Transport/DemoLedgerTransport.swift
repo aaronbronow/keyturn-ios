@@ -59,6 +59,39 @@ public final class DemoLedgerTransport: LedgerSyncTransport, @unchecked Sendable
         return approval
     }
 
+    public func enqueueSimulatedPolicyGate(
+        _ ledger: PairedLedger,
+        repoSlug: String,
+        snapshot: SbomRepoDiffSnapshot
+    ) -> PendingApproval {
+        let now = Int64(Date().timeIntervalSince1970)
+        let id = "sbom-\(UUID().uuidString.prefix(8))"
+        var parts: [String] = []
+        if snapshot.counts.downgrade > 0 { parts.append("\(snapshot.counts.downgrade) downgrade") }
+        if snapshot.counts.major > 0 { parts.append("\(snapshot.counts.major) major") }
+        if snapshot.counts.removed > 0 { parts.append("\(snapshot.counts.removed) removed") }
+        if snapshot.counts.added > 0 { parts.append("\(snapshot.counts.added) added") }
+        if snapshot.counts.minor > 0 { parts.append("\(snapshot.counts.minor) minor") }
+        if snapshot.counts.patch > 0 { parts.append("\(snapshot.counts.patch) patch") }
+        let summary = parts.isEmpty ? "no dependency changes" : parts.joined(separator: ", ")
+
+        let approval = PendingApproval(
+            requestId: id,
+            ledgerId: ledger.id,
+            ledgerLabel: "\(ledger.label) · SBOM Gate",
+            kind: .twoFactor,
+            title: "Policy gate: \(repoSlug)",
+            detail: "Release \(snapshot.prevTag) → \(snapshot.latestTag) failed policy closed (\(summary)). Sign to pass gate.",
+            policyScope: "sbom_gate:\(snapshot.latestTag)",
+            createdAtEpochSec: now,
+            expiresAtEpochSec: now + 120
+        )
+        lock.lock()
+        pending.insert(approval, at: 0)
+        lock.unlock()
+        return approval
+    }
+
     public func enqueueSimulatedMultiKeyUnlock(_ ledger: PairedLedger) {
         let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
         let eventId = "evt-\(UUID().uuidString.prefix(6))"

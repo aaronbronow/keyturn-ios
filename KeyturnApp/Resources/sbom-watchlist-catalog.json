@@ -1,0 +1,1381 @@
+{
+  "version": "1.0.0",
+  "defaultFavorites": [
+    "sigstore/cosign",
+    "anchore/syft",
+    "caddyserver/caddy"
+  ],
+  "categories": [
+    {
+      "id": "security-signing",
+      "title": "Security & Signing",
+      "subtitle": "Supply-chain verification and SBOM tooling",
+      "repos": [
+        {
+          "slug": "sigstore/cosign",
+          "title": "cosign",
+          "summary": "Container & artifact signing"
+        },
+        {
+          "slug": "anchore/syft",
+          "title": "syft",
+          "summary": "CLI SBOM generator"
+        },
+        {
+          "slug": "sigstore/rekor",
+          "title": "rekor",
+          "summary": "Signature transparency log"
+        },
+        {
+          "slug": "sigstore/gitsign",
+          "title": "gitsign",
+          "summary": "Keyless Git commit signing"
+        }
+      ]
+    },
+    {
+      "id": "containers-cloud",
+      "title": "Containers & Cloud",
+      "subtitle": "Container build, compose, and GitOps",
+      "repos": [
+        {
+          "slug": "docker/compose",
+          "title": "compose",
+          "summary": "Multi-container Docker apps"
+        },
+        {
+          "slug": "docker/buildx",
+          "title": "buildx",
+          "summary": "BuildKit CLI for Docker"
+        },
+        {
+          "slug": "fluxcd/flux2",
+          "title": "flux2",
+          "summary": "Kubernetes GitOps toolkit"
+        }
+      ]
+    },
+    {
+      "id": "web-release",
+      "title": "Web & Release Tools",
+      "subtitle": "Servers and automated release pipelines",
+      "repos": [
+        {
+          "slug": "caddyserver/caddy",
+          "title": "caddy",
+          "summary": "Automatic HTTPS web server"
+        },
+        {
+          "slug": "goreleaser/goreleaser",
+          "title": "goreleaser",
+          "summary": "Release automation for Go & Rust"
+        }
+      ]
+    }
+  ],
+  "bundledSnapshots": {
+    "sigstore/cosign": {
+      "repoSlug": "sigstore/cosign",
+      "prevTag": "v2.6.6",
+      "latestTag": "v3.1.7",
+      "latestPublishedAt": "2026-12-17T18:32:50Z",
+      "sbomFormat": "SPDX",
+      "assetName": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+      "counts": {
+        "downgrade": 0,
+        "major": 7,
+        "removed": 25,
+        "added": 21,
+        "minor": 105,
+        "patch": 32,
+        "other": 11
+      },
+      "items": [
+        {
+          "key": "pkg:golang/cloud.google.com/go/longrunning",
+          "name": "cloud.google.com/go/longrunning",
+          "oldVersion": "v0.6.7",
+          "newVersion": "v1.5.0",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/analysis",
+          "name": "github.com/go-openapi/analysis",
+          "oldVersion": "v0.24.1",
+          "newVersion": "v1.0.2",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/jsonpointer",
+          "name": "github.com/go-openapi/jsonpointer",
+          "oldVersion": "v0.22.1",
+          "newVersion": "v1.0.3",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/jsonreference",
+          "name": "github.com/go-openapi/jsonreference",
+          "oldVersion": "v0.21.3",
+          "newVersion": "v1.0.3",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/spec",
+          "name": "github.com/go-openapi/spec",
+          "oldVersion": "v0.22.1",
+          "newVersion": "v1.0.2",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/validate",
+          "name": "github.com/go-openapi/validate",
+          "oldVersion": "v0.25.1",
+          "newVersion": "v1.0.3",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/golang/snappy",
+          "name": "github.com/golang/snappy",
+          "oldVersion": "v0.0.4",
+          "newVersion": "v1.0.0",
+          "bucket": "major"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/ini",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/ini",
+          "oldVersion": "v1.8.4",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/beorn7/perks",
+          "name": "github.com/beorn7/perks",
+          "oldVersion": "v1.0.1",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/blang/semver",
+          "name": "github.com/blang/semver",
+          "oldVersion": "v3.5.1+incompatible",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/chrismellard/docker-credential-acr-env",
+          "name": "github.com/chrismellard/docker-credential-acr-env",
+          "oldVersion": "v0.0.0-20230304212654-82a0ddb27589",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/containerd/stargz-snapshotter/estargz",
+          "name": "github.com/containerd/stargz-snapshotter/estargz",
+          "oldVersion": "v0.18.1",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/docker/distribution",
+          "name": "github.com/docker/distribution",
+          "oldVersion": "v2.8.3+incompatible",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/go-ini/ini",
+          "name": "github.com/go-ini/ini",
+          "oldVersion": "v1.67.0",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/jsonname",
+          "name": "github.com/go-openapi/swag/jsonname",
+          "oldVersion": "v0.25.4",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/gogo/protobuf",
+          "name": "github.com/gogo/protobuf",
+          "oldVersion": "v1.3.2",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/google/go-github/v73",
+          "name": "github.com/google/go-github/v73",
+          "oldVersion": "v73.0.0",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/lestrrat-go/option",
+          "name": "github.com/lestrrat-go/option",
+          "oldVersion": "v1.0.1",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/letsencrypt/boulder",
+          "name": "github.com/letsencrypt/boulder",
+          "oldVersion": "v0.20251110.0",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/oklog/ulid",
+          "name": "github.com/oklog/ulid",
+          "oldVersion": "v1.3.1",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/prometheus/client_golang",
+          "name": "github.com/prometheus/client_golang",
+          "oldVersion": "v1.23.2",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/prometheus/client_model",
+          "name": "github.com/prometheus/client_model",
+          "oldVersion": "v0.6.2",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/prometheus/common",
+          "name": "github.com/prometheus/common",
+          "oldVersion": "v0.67.4",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/prometheus/procfs",
+          "name": "github.com/prometheus/procfs",
+          "oldVersion": "v0.17.0",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/sassoftware/relic",
+          "name": "github.com/sassoftware/relic",
+          "oldVersion": "v7.2.1+incompatible",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/sigstore/cosign/v2",
+          "name": "github.com/sigstore/cosign/v2",
+          "oldVersion": "v2.6.6",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/sigstore/fulcio",
+          "name": "github.com/sigstore/fulcio",
+          "oldVersion": "v1.8.4",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/titanous/rocacheck",
+          "name": "github.com/titanous/rocacheck",
+          "oldVersion": "v0.0.0-20171023193734-afe73141d399",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/vbatts/tar-split",
+          "name": "github.com/vbatts/tar-split",
+          "oldVersion": "v0.12.2",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/gitlab.com/gitlab-org/api/client-go",
+          "name": "gitlab.com/gitlab-org/api/client-go",
+          "oldVersion": "v0.143.3",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/go.mongodb.org/mongo-driver",
+          "name": "go.mongodb.org/mongo-driver",
+          "oldVersion": "v1.17.6",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/go.opentelemetry.io/otel/sdk",
+          "name": "go.opentelemetry.io/otel/sdk",
+          "oldVersion": "v1.38.0",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go",
+          "name": "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go",
+          "oldVersion": null,
+          "newVersion": "v1.36.11-20260709200747-435963d16310.1",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/connectrpc.com/connect",
+          "name": "connectrpc.com/connect",
+          "oldVersion": null,
+          "newVersion": "v1.20.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/filippo.io/edwards25519",
+          "name": "filippo.io/edwards25519",
+          "oldVersion": null,
+          "newVersion": "v1.2.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/AliyunContainerService/ack-ram-tool/pkg/ecsmetadata",
+          "name": "github.com/AliyunContainerService/ack-ram-tool/pkg/ecsmetadata",
+          "oldVersion": null,
+          "newVersion": "v0.0.9",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/v4a",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/v4a",
+          "oldVersion": null,
+          "newVersion": "v1.5.15",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/Azure/azure-sdk-for-go/sdk/containers/azcontainerregistry",
+          "name": "github.com/Azure/azure-sdk-for-go/sdk/containers/azcontainerregistry",
+          "oldVersion": null,
+          "newVersion": "v0.2.3",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/cloudflare/circl",
+          "name": "github.com/cloudflare/circl",
+          "oldVersion": null,
+          "newVersion": "v1.6.3",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/runtime/server-middleware",
+          "name": "github.com/go-openapi/runtime/server-middleware",
+          "oldVersion": null,
+          "newVersion": "v0.33.5",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/pools",
+          "name": "github.com/go-openapi/swag/pools",
+          "oldVersion": null,
+          "newVersion": "v0.29.3",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/google/go-github/v88",
+          "name": "github.com/google/go-github/v88",
+          "oldVersion": null,
+          "newVersion": "v88.0.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/lestrrat-go/dsig",
+          "name": "github.com/lestrrat-go/dsig",
+          "oldVersion": null,
+          "newVersion": "v1.3.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/mozillazg/docker-credential-acr-helper/pkg/acr",
+          "name": "github.com/mozillazg/docker-credential-acr-helper/pkg/acr",
+          "oldVersion": null,
+          "newVersion": "v0.2.2",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/oklog/ulid/v2",
+          "name": "github.com/oklog/ulid/v2",
+          "oldVersion": null,
+          "newVersion": "v2.1.2",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/osscontainertools/docker-credential-acr",
+          "name": "github.com/osscontainertools/docker-credential-acr",
+          "oldVersion": null,
+          "newVersion": "v1.0.1",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/phuslu/lru",
+          "name": "github.com/phuslu/lru",
+          "oldVersion": null,
+          "newVersion": "v1.0.18",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/ProtonMail/go-crypto",
+          "name": "github.com/ProtonMail/go-crypto",
+          "oldVersion": null,
+          "newVersion": "v1.5.2",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/sassoftware/relic/v8",
+          "name": "github.com/sassoftware/relic/v8",
+          "oldVersion": null,
+          "newVersion": "v8.2.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/sigstore/cosign/v3",
+          "name": "github.com/sigstore/cosign/v3",
+          "oldVersion": null,
+          "newVersion": "v3.1.7",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/youmark/pkcs8",
+          "name": "github.com/youmark/pkcs8",
+          "oldVersion": null,
+          "newVersion": "v0.0.0-20240726163527-a2c0da244d78",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/gitlab.com/gitlab-org/api/client-go/v3",
+          "name": "gitlab.com/gitlab-org/api/client-go/v3",
+          "oldVersion": null,
+          "newVersion": "v3.13.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/go.opentelemetry.io/otel/log",
+          "name": "go.opentelemetry.io/otel/log",
+          "oldVersion": null,
+          "newVersion": "v1.48.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/cloud.google.com/go/auth",
+          "name": "cloud.google.com/go/auth",
+          "oldVersion": "v0.17.0",
+          "newVersion": "v0.24.4",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/cloud.google.com/go/auth/oauth2adapt",
+          "name": "cloud.google.com/go/auth/oauth2adapt",
+          "oldVersion": "v0.2.8",
+          "newVersion": "v0.3.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/cloud.google.com/go/compute/metadata",
+          "name": "cloud.google.com/go/compute/metadata",
+          "oldVersion": "v0.9.0",
+          "newVersion": "v0.10.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/cloud.google.com/go/iam",
+          "name": "cloud.google.com/go/iam",
+          "oldVersion": "v1.5.3",
+          "newVersion": "v1.15.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/cloud.google.com/go/kms",
+          "name": "cloud.google.com/go/kms",
+          "oldVersion": "v1.23.2",
+          "newVersion": "v1.36.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/cuelang.org/go",
+          "name": "cuelang.org/go",
+          "oldVersion": "v0.14.1",
+          "newVersion": "v0.17.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/alibabacloud-go/tea",
+          "name": "github.com/alibabacloud-go/tea",
+          "oldVersion": "v1.2.1",
+          "newVersion": "v1.3.12",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aliyun/credentials-go",
+          "name": "github.com/aliyun/credentials-go",
+          "oldVersion": "v1.3.2",
+          "newVersion": "v1.4.7",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/AliyunContainerService/ack-ram-tool/pkg/credentials/provider",
+          "name": "github.com/AliyunContainerService/ack-ram-tool/pkg/credentials/provider",
+          "oldVersion": "v0.14.0",
+          "newVersion": "v0.18.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2",
+          "name": "github.com/aws/aws-sdk-go-v2",
+          "oldVersion": "v1.41.0",
+          "newVersion": "v1.49.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/config",
+          "name": "github.com/aws/aws-sdk-go-v2/config",
+          "oldVersion": "v1.32.5",
+          "newVersion": "v1.33.26",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/credentials",
+          "name": "github.com/aws/aws-sdk-go-v2/credentials",
+          "oldVersion": "v1.19.5",
+          "newVersion": "v1.21.7",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+          "name": "github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+          "oldVersion": "v1.18.16",
+          "newVersion": "v1.20.12",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/configsources",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+          "oldVersion": "v1.4.16",
+          "newVersion": "v1.5.15",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+          "oldVersion": "v2.7.16",
+          "newVersion": "v2.8.15",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/ecr",
+          "name": "github.com/aws/aws-sdk-go-v2/service/ecr",
+          "oldVersion": "v1.45.1",
+          "newVersion": "v1.55.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/ecrpublic",
+          "name": "github.com/aws/aws-sdk-go-v2/service/ecrpublic",
+          "oldVersion": "v1.33.2",
+          "newVersion": "v1.38.10",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+          "name": "github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+          "oldVersion": "v1.13.16",
+          "newVersion": "v1.14.15",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/kms",
+          "name": "github.com/aws/aws-sdk-go-v2/service/kms",
+          "oldVersion": "v1.49.1",
+          "newVersion": "v1.63.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/signin",
+          "name": "github.com/aws/aws-sdk-go-v2/service/signin",
+          "oldVersion": "v1.0.4",
+          "newVersion": "v1.14.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/sso",
+          "name": "github.com/aws/aws-sdk-go-v2/service/sso",
+          "oldVersion": "v1.30.7",
+          "newVersion": "v1.39.8",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/ssooidc",
+          "name": "github.com/aws/aws-sdk-go-v2/service/ssooidc",
+          "oldVersion": "v1.35.12",
+          "newVersion": "v1.44.8",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/sts",
+          "name": "github.com/aws/aws-sdk-go-v2/service/sts",
+          "oldVersion": "v1.41.5",
+          "newVersion": "v1.54.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/smithy-go",
+          "name": "github.com/aws/smithy-go",
+          "oldVersion": "v1.24.0",
+          "newVersion": "v1.28.11",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/awslabs/amazon-ecr-credential-helper/ecr-login",
+          "name": "github.com/awslabs/amazon-ecr-credential-helper/ecr-login",
+          "oldVersion": "v0.10.1",
+          "newVersion": "v0.12.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/Azure/azure-sdk-for-go/sdk/azcore",
+          "name": "github.com/Azure/azure-sdk-for-go/sdk/azcore",
+          "oldVersion": "v1.20.0",
+          "newVersion": "v1.24.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/Azure/azure-sdk-for-go/sdk/azidentity",
+          "name": "github.com/Azure/azure-sdk-for-go/sdk/azidentity",
+          "oldVersion": "v1.13.1",
+          "newVersion": "v1.15.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/Azure/azure-sdk-for-go/sdk/internal",
+          "name": "github.com/Azure/azure-sdk-for-go/sdk/internal",
+          "oldVersion": "v1.11.2",
+          "newVersion": "v1.13.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azkeys",
+          "name": "github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azkeys",
+          "oldVersion": "v1.4.0",
+          "newVersion": "v1.5.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/AzureAD/microsoft-authentication-library-for-go",
+          "name": "github.com/AzureAD/microsoft-authentication-library-for-go",
+          "oldVersion": "v1.6.0",
+          "newVersion": "v1.10.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/buildkite/agent/v3",
+          "name": "github.com/buildkite/agent/v3",
+          "oldVersion": "v3.104.0",
+          "newVersion": "v3.130.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/buildkite/go-pipeline",
+          "name": "github.com/buildkite/go-pipeline",
+          "oldVersion": "v0.15.0",
+          "newVersion": "v0.17.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/coreos/go-oidc/v3",
+          "name": "github.com/coreos/go-oidc/v3",
+          "oldVersion": "v3.17.0",
+          "newVersion": "v3.21.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/dimchansky/utfbom",
+          "name": "github.com/dimchansky/utfbom",
+          "oldVersion": "v1.1.1",
+          "newVersion": "v1.2.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/docker/cli",
+          "name": "github.com/docker/cli",
+          "oldVersion": "v29.0.3+incompatible",
+          "newVersion": "v29.9.3+incompatible",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/emicklei/go-restful/v3",
+          "name": "github.com/emicklei/go-restful/v3",
+          "oldVersion": "v3.12.2",
+          "newVersion": "v3.13.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/felixge/httpsnoop",
+          "name": "github.com/felixge/httpsnoop",
+          "oldVersion": "v1.0.4",
+          "newVersion": "v1.1.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/fsnotify/fsnotify",
+          "name": "github.com/fsnotify/fsnotify",
+          "oldVersion": "v1.9.0",
+          "newVersion": "v1.10.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-chi/chi/v5",
+          "name": "github.com/go-chi/chi/v5",
+          "oldVersion": "v5.2.3",
+          "newVersion": "v5.5.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/loads",
+          "name": "github.com/go-openapi/loads",
+          "oldVersion": "v0.23.2",
+          "newVersion": "v0.25.4",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/runtime",
+          "name": "github.com/go-openapi/runtime",
+          "oldVersion": "v0.29.2",
+          "newVersion": "v0.33.6",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/strfmt",
+          "name": "github.com/go-openapi/strfmt",
+          "oldVersion": "v0.25.0",
+          "newVersion": "v0.27.5",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag",
+          "name": "github.com/go-openapi/swag",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.2",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/cmdutils",
+          "name": "github.com/go-openapi/swag/cmdutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/conv",
+          "name": "github.com/go-openapi/swag/conv",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/fileutils",
+          "name": "github.com/go-openapi/swag/fileutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/jsonutils",
+          "name": "github.com/go-openapi/swag/jsonutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/loading",
+          "name": "github.com/go-openapi/swag/loading",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.2",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/mangling",
+          "name": "github.com/go-openapi/swag/mangling",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.2",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/netutils",
+          "name": "github.com/go-openapi/swag/netutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/stringutils",
+          "name": "github.com/go-openapi/swag/stringutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/typeutils",
+          "name": "github.com/go-openapi/swag/typeutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-openapi/swag/yamlutils",
+          "name": "github.com/go-openapi/swag/yamlutils",
+          "oldVersion": "v0.25.4",
+          "newVersion": "v0.29.2",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/go-viper/mapstructure/v2",
+          "name": "github.com/go-viper/mapstructure/v2",
+          "oldVersion": "v2.4.0",
+          "newVersion": "v2.5.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/google/certificate-transparency-go",
+          "name": "github.com/google/certificate-transparency-go",
+          "oldVersion": "v1.3.2",
+          "newVersion": "v1.4.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/google/go-containerregistry",
+          "name": "github.com/google/go-containerregistry",
+          "oldVersion": "v0.20.7",
+          "newVersion": "v0.22.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/google/go-querystring",
+          "name": "github.com/google/go-querystring",
+          "oldVersion": "v1.1.0",
+          "newVersion": "v1.2.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/googleapis/gax-go/v2",
+          "name": "github.com/googleapis/gax-go/v2",
+          "oldVersion": "v2.15.0",
+          "newVersion": "v2.27.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/grpc-ecosystem/grpc-gateway/v2",
+          "name": "github.com/grpc-ecosystem/grpc-gateway/v2",
+          "oldVersion": "v2.27.3",
+          "newVersion": "v2.34.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/hashicorp/vault/api",
+          "name": "github.com/hashicorp/vault/api",
+          "oldVersion": "v1.22.0",
+          "newVersion": "v1.23.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/in-toto/attestation",
+          "name": "github.com/in-toto/attestation",
+          "oldVersion": "v1.1.2",
+          "newVersion": "v1.2.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/in-toto/in-toto-golang",
+          "name": "github.com/in-toto/in-toto-golang",
+          "oldVersion": "v0.9.0",
+          "newVersion": "v0.11.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/klauspost/compress",
+          "name": "github.com/klauspost/compress",
+          "oldVersion": "v1.18.1",
+          "newVersion": "v1.20.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/lestrrat-go/jwx/v3",
+          "name": "github.com/lestrrat-go/jwx/v3",
+          "oldVersion": "v3.0.10",
+          "newVersion": "v3.2.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/open-policy-agent/opa",
+          "name": "github.com/open-policy-agent/opa",
+          "oldVersion": "v1.8.0",
+          "newVersion": "v1.20.2",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/pelletier/go-toml/v2",
+          "name": "github.com/pelletier/go-toml/v2",
+          "oldVersion": "v2.2.4",
+          "newVersion": "v2.4.3",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/rogpeppe/go-internal",
+          "name": "github.com/rogpeppe/go-internal",
+          "oldVersion": "v1.14.1",
+          "newVersion": "v1.16.0",
+          "bucket": "minor"
+        }
+      ]
+    },
+    "anchore/syft": {
+      "repoSlug": "anchore/syft",
+      "prevTag": "v1.57.2",
+      "latestTag": "v1.58.0",
+      "latestPublishedAt": "2026-12-16T19:39:57Z",
+      "sbomFormat": "Syft",
+      "assetName": "syft_1.58.0_linux_amd64.sbom",
+      "counts": {
+        "downgrade": 0,
+        "major": 0,
+        "removed": 1,
+        "added": 1,
+        "minor": 28,
+        "patch": 22,
+        "other": 3
+      },
+      "items": [
+        {
+          "key": "pkg:golang/github.com/blakesmith/ar",
+          "name": "github.com/blakesmith/ar",
+          "oldVersion": "v0.0.0-20190502131153-809d4375e1fb",
+          "newVersion": null,
+          "bucket": "removed"
+        },
+        {
+          "key": "pkg:golang/github.com/anchore/ar",
+          "name": "github.com/anchore/ar",
+          "oldVersion": null,
+          "newVersion": "v0.1.0",
+          "bucket": "added"
+        },
+        {
+          "key": "pkg:golang/github.com/anchore/syft",
+          "name": "github.com/anchore/syft",
+          "oldVersion": "v1.57.2",
+          "newVersion": "v1.58.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2",
+          "name": "github.com/aws/aws-sdk-go-v2",
+          "oldVersion": "v1.47.1",
+          "newVersion": "v1.48.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/credentials",
+          "name": "github.com/aws/aws-sdk-go-v2/credentials",
+          "oldVersion": "v1.20.6",
+          "newVersion": "v1.21.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/signin",
+          "name": "github.com/aws/aws-sdk-go-v2/service/signin",
+          "oldVersion": "v1.10.1",
+          "newVersion": "v1.13.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/sso",
+          "name": "github.com/aws/aws-sdk-go-v2/service/sso",
+          "oldVersion": "v1.38.1",
+          "newVersion": "v1.39.5",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/ssooidc",
+          "name": "github.com/aws/aws-sdk-go-v2/service/ssooidc",
+          "oldVersion": "v1.43.1",
+          "newVersion": "v1.44.5",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/sts",
+          "name": "github.com/aws/aws-sdk-go-v2/service/sts",
+          "oldVersion": "v1.51.1",
+          "newVersion": "v1.52.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/docker/cli",
+          "name": "github.com/docker/cli",
+          "oldVersion": "v29.9.3+incompatible",
+          "newVersion": "v29.10.1+incompatible",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/envoyproxy/go-control-plane/envoy",
+          "name": "github.com/envoyproxy/go-control-plane/envoy",
+          "oldVersion": "v1.37.0",
+          "newVersion": "v1.39.1-0.20260819172001-e6e3fd93e4be",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
+          "name": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
+          "oldVersion": "v1.34.0",
+          "newVersion": "v1.35.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/jedib0t/go-pretty/v6",
+          "name": "github.com/jedib0t/go-pretty/v6",
+          "oldVersion": "v6.8.3",
+          "newVersion": "v6.9.4",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/moby/moby/api",
+          "name": "github.com/moby/moby/api",
+          "oldVersion": "v1.56.1",
+          "newVersion": "v1.57.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/moby/sys/user",
+          "name": "github.com/moby/sys/user",
+          "oldVersion": "v0.4.1",
+          "newVersion": "v0.5.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/github.com/spf13/afero",
+          "name": "github.com/spf13/afero",
+          "oldVersion": "v1.15.0",
+          "newVersion": "v1.16.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/go.opentelemetry.io/contrib/detectors/gcp",
+          "name": "go.opentelemetry.io/contrib/detectors/gcp",
+          "oldVersion": "v1.44.0",
+          "newVersion": "v1.45.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+          "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+          "oldVersion": "v0.71.0",
+          "newVersion": "v0.72.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+          "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+          "oldVersion": "v0.71.0",
+          "newVersion": "v0.72.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/crypto",
+          "name": "golang.org/x/crypto",
+          "oldVersion": "v0.58.0",
+          "newVersion": "v0.59.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/mod",
+          "name": "golang.org/x/mod",
+          "oldVersion": "v0.42.0",
+          "newVersion": "v0.43.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/net",
+          "name": "golang.org/x/net",
+          "oldVersion": "v0.62.0",
+          "newVersion": "v0.63.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/sync",
+          "name": "golang.org/x/sync",
+          "oldVersion": "v0.24.0",
+          "newVersion": "v0.25.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/sys",
+          "name": "golang.org/x/sys",
+          "oldVersion": "v0.49.0",
+          "newVersion": "v0.50.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/term",
+          "name": "golang.org/x/term",
+          "oldVersion": "v0.47.0",
+          "newVersion": "v0.48.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/text",
+          "name": "golang.org/x/text",
+          "oldVersion": "v0.43.0",
+          "newVersion": "v0.44.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/golang.org/x/tools",
+          "name": "golang.org/x/tools",
+          "oldVersion": "v0.52.0",
+          "newVersion": "v0.53.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/google.golang.org/grpc",
+          "name": "google.golang.org/grpc",
+          "oldVersion": "v1.84.0",
+          "newVersion": "v1.85.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/modernc.org/libc",
+          "name": "modernc.org/libc",
+          "oldVersion": "v1.79.0",
+          "newVersion": "v1.80.1",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/modernc.org/sqlite",
+          "name": "modernc.org/sqlite",
+          "oldVersion": "v1.61.1",
+          "newVersion": "v1.64.0",
+          "bucket": "minor"
+        },
+        {
+          "key": "pkg:golang/cel.dev/expr",
+          "name": "cel.dev/expr",
+          "oldVersion": "v0.25.2",
+          "newVersion": "v0.25.3",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/anchore/stereoscope",
+          "name": "github.com/anchore/stereoscope",
+          "oldVersion": "v0.4.2",
+          "newVersion": "v0.4.3",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/config",
+          "name": "github.com/aws/aws-sdk-go-v2/config",
+          "oldVersion": "v1.33.6",
+          "newVersion": "v1.33.18",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+          "name": "github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+          "oldVersion": "v1.20.1",
+          "newVersion": "v1.20.9",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/configsources",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+          "oldVersion": "v1.5.4",
+          "newVersion": "v1.5.12",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+          "oldVersion": "v2.8.4",
+          "newVersion": "v2.8.12",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/internal/v4a",
+          "name": "github.com/aws/aws-sdk-go-v2/internal/v4a",
+          "oldVersion": "v1.5.4",
+          "newVersion": "v1.5.12",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+          "name": "github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+          "oldVersion": "v1.13.19",
+          "newVersion": "v1.13.25",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+          "name": "github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+          "oldVersion": "v1.14.4",
+          "newVersion": "v1.14.12",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/aws/smithy-go",
+          "name": "github.com/aws/smithy-go",
+          "oldVersion": "v1.28.1",
+          "newVersion": "v1.28.9",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/bmatcuk/doublestar/v4",
+          "name": "github.com/bmatcuk/doublestar/v4",
+          "oldVersion": "v4.10.4",
+          "newVersion": "v4.10.7",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/charmbracelet/bubbles",
+          "name": "github.com/charmbracelet/bubbles",
+          "oldVersion": "v1.0.0",
+          "newVersion": "v1.0.1",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/charmbracelet/bubbletea",
+          "name": "github.com/charmbracelet/bubbletea",
+          "oldVersion": "v1.3.10",
+          "newVersion": "v1.3.11",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/containerd/containerd/v2",
+          "name": "github.com/containerd/containerd/v2",
+          "oldVersion": "v2.4.2",
+          "newVersion": "v2.4.3",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/docker/docker-credential-helpers",
+          "name": "github.com/docker/docker-credential-helpers",
+          "oldVersion": "v0.9.10",
+          "newVersion": "v0.9.13",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/go-jose/go-jose/v4",
+          "name": "github.com/go-jose/go-jose/v4",
+          "oldVersion": "v4.1.6",
+          "newVersion": "v4.1.7",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/gpustack/gguf-parser-go",
+          "name": "github.com/gpustack/gguf-parser-go",
+          "oldVersion": "v0.28.1",
+          "newVersion": "v0.28.4",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/klauspost/compress",
+          "name": "github.com/klauspost/compress",
+          "oldVersion": "v1.20.3",
+          "newVersion": "v1.20.5",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/moby/moby/client",
+          "name": "github.com/moby/moby/client",
+          "oldVersion": "v0.6.2",
+          "newVersion": "v0.6.3",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/sergi/go-diff",
+          "name": "github.com/sergi/go-diff",
+          "oldVersion": "v1.4.0",
+          "newVersion": "v1.4.5",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/go.podman.io/image/v5",
+          "name": "go.podman.io/image/v5",
+          "oldVersion": "v5.42.0",
+          "newVersion": "v5.42.1",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/go.podman.io/storage",
+          "name": "go.podman.io/storage",
+          "oldVersion": "v1.65.0",
+          "newVersion": "v1.65.1",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/google.golang.org/genproto/googleapis/api",
+          "name": "google.golang.org/genproto/googleapis/api",
+          "oldVersion": "v0.0.0-20260825221802-da73d73af1c5",
+          "newVersion": "v0.0.0-20260928230214-8a89bd6388cc",
+          "bucket": "other"
+        },
+        {
+          "key": "pkg:golang/google.golang.org/genproto/googleapis/rpc",
+          "name": "google.golang.org/genproto/googleapis/rpc",
+          "oldVersion": "v0.0.0-20260921155816-b14227669459",
+          "newVersion": "v0.0.0-20260928230214-8a89bd6388cc",
+          "bucket": "other"
+        },
+        {
+          "key": "pkg:golang/stdlib",
+          "name": "stdlib",
+          "oldVersion": "go1.27.3",
+          "newVersion": "go1.27.5",
+          "bucket": "other"
+        }
+      ]
+    },
+    "caddyserver/caddy": {
+      "repoSlug": "caddyserver/caddy",
+      "prevTag": "v2.11.8",
+      "latestTag": "v2.11.9",
+      "latestPublishedAt": "2026-11-05T01:30:24Z",
+      "sbomFormat": "CycloneDX",
+      "assetName": "caddy_2.11.9_linux_amd64.sbom",
+      "counts": {
+        "downgrade": 0,
+        "major": 0,
+        "removed": 0,
+        "added": 0,
+        "minor": 0,
+        "patch": 2,
+        "other": 1
+      },
+      "items": [
+        {
+          "key": "pkg:golang/github.com/caddyserver/caddy/v2",
+          "name": "github.com/caddyserver/caddy/v2",
+          "oldVersion": "v2.11.8",
+          "newVersion": "v2.11.9",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/github.com/go-jose/go-jose/v4",
+          "name": "github.com/go-jose/go-jose/v4",
+          "oldVersion": "v4.1.5",
+          "newVersion": "v4.1.6",
+          "bucket": "patch"
+        },
+        {
+          "key": "pkg:golang/caddy",
+          "name": "caddy",
+          "oldVersion": "v0.0.0-20261103232544-55996dfe05c1",
+          "newVersion": "v0.0.0-20261104230511-0d98caea58f7",
+          "bucket": "other"
+        }
+      ]
+    }
+  }
+}

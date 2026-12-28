@@ -20,6 +20,15 @@ public final class KeyturnViewModel {
     public var isBusy: Bool = false
     public var needsNotificationPermission: Bool = false
     public var selectedTab: Int = 0
+    public let sbomCatalog: SbomWatchlistCatalog
+    public var hasCompletedWelcome: Bool = false
+    public var watchedRepos: [WatchedRepo] = []
+    public var repoNotificationMode: RepoNotificationMode = .off
+    public var refreshingRepoSlugs: Set<String> = []
+
+    public var hasRealPairedNode: Bool {
+        ledgers.contains { $0.transportKind != .demo }
+    }
 
     private let accountStore: AccountStore
     private let chainStore: YamlChainStore
@@ -47,6 +56,8 @@ public final class KeyturnViewModel {
         self.bunkerTransport = BunkerRelayTransport(keyManager: keyManager)
 
         let id = keyManager.getIdentity()
+        let catalog = SbomWatchlistCatalog.loadBundled()
+        self.sbomCatalog = catalog
         let persisted = accountStore.load()
         let resolvedLedgers = persisted.ledgers.isEmpty ? [Self.defaultDemoLedger()] : persisted.ledgers
         self.persistedCache = PersistedAppState(
@@ -55,7 +66,10 @@ public final class KeyturnViewModel {
             ruleCursors: persisted.ruleCursors,
             seenRuleKeys: persisted.seenRuleKeys,
             enabledRuleIds: persisted.enabledRuleIds,
-            ignoredFingerprints: persisted.ignoredFingerprints
+            ignoredFingerprints: persisted.ignoredFingerprints,
+            hasCompletedWelcome: persisted.hasCompletedWelcome,
+            watchedRepos: persisted.watchedRepos,
+            repoNotificationMode: persisted.repoNotificationMode
         )
         if persisted.ledgers.isEmpty {
             accountStore.save(persistedCache)
@@ -79,6 +93,9 @@ public final class KeyturnViewModel {
         self.chainVerification = initialVerification
         self.multiKeyEvents = Self.activeMultiKeyEvents(initialBlocks, nowMs: nowMs)
         self.enabledRuleIds = persistedCache.enabledRuleIds
+        self.hasCompletedWelcome = persistedCache.hasCompletedWelcome
+        self.watchedRepos = persistedCache.watchedRepos
+        self.repoNotificationMode = persistedCache.repoNotificationMode
         self.liveSyncActive = resolvedLedgers.first.map {
             $0.transportKind != .demo && !($0.directUrl ?? "").isEmpty
         } ?? false
@@ -261,6 +278,21 @@ public final class KeyturnViewModel {
         let created = demoTransport.enqueueSimulatedApproval(demoLedger, kind: kind)
         pendingApprovals.insert(created, at: 0)
         statusBanner = kind == .blockAlert ? "Simulated audit alert queued" : "Simulated approval request queued"
+    }
+
+    public func triggerSimulatedPolicyGate(for repo: WatchedRepo) {
+        guard let snapshot = repo.latestSnapshot else { return }
+        let demoLedger = ledgers.first { $0.transportKind == .demo } ?? Self.defaultDemoLedger()
+        if !ledgers.contains(where: { $0.id == demoLedger.id }) {
+            ledgers.append(demoLedger)
+            persistedCache.ledgers = ledgers
+            accountStore.save(persistedCache)
+        }
+        demoTransport.seedDemoChainIfEmpty(demoLedger)
+        let created = demoTransport.enqueueSimulatedPolicyGate(demoLedger, repoSlug: repo.slug, snapshot: snapshot)
+        pendingApprovals.insert(created, at: 0)
+        selectedTab = 1
+        statusBanner = "Policy gate blocked \(repo.slug) — review in Approvals"
     }
 
     public func triggerSimulatedMultiKeyUnlock() {
@@ -519,10 +551,220 @@ public final class KeyturnViewModel {
         ledgers = [demo]
         pendingApprovals = []
         recentRuleAlerts = []
+        watchedRepos = []
+        hasCompletedWelcome = false
+        repoNotificationMode = .off
         persistedCache = PersistedAppState(accounts: [], ledgers: [demo])
         accountStore.save(persistedCache)
         selectLedger(demo.id)
-        statusBanner = "Reset all local codes and servers"
+        statusBanner = "Reset all local data"
+    }
+
+    // MARK: - SBOM Repo Watcher
+
+    public func completeWelcome(selectedSlugs: [String]) {
+        let resolved = selectedSlugs.isEmpty ? sbomCatalog.defaultFavorites : selectedSlugs
+        var updated = watchedRepos
+        let nowSec = Int64(Date().timeIntervalSince1970)
+        for slug in resolved {
+            guard !updated.contains(where: { $0.slug.caseInsensitiveCompare(slug) == .orderedSame }) else {
+                continue
+            }
+            let title = sbomCatalog.repoEntry(for: slug)?.title ?? slug.split(separator: "/").last.map(String.init) ?? slug
+            let bundled = sbomCatalog.bundledSnapshots[slug]
+            updated.append(WatchedRepo(
+                slug: slug,
+                title: title,
+                addedAtEpochSec: nowSec,
+                lastCheckedEpochSec: bundled != nil ? nowSec : nil,
+                etag: nil,
+                latestSnapshot: bundled,
+                lastError: nil,
+                hasUnreadRelease: false
+            ))
+        }
+        watchedRepos = updated
+        hasCompletedWelcome = true
+        selectedTab = 2
+        persistedCache.watchedRepos = watchedRepos
+        persistedCache.hasCompletedWelcome = true
+        accountStore.save(persistedCache)
+        Task { await refreshWatchedRepos(force: true) }
+    }
+
+    public func skipWelcome() {
+        completeWelcome(selectedSlugs: sbomCatalog.defaultFavorites)
+    }
+
+    public func watchRepo(_ rawInput: String) async -> String? {
+        guard let slug = GitHubSbomClient.normalizeRepoSlug(rawInput) else {
+            return "Enter a valid GitHub repository (owner/repo)."
+        }
+        if watchedRepos.contains(where: { $0.slug.caseInsensitiveCompare(slug) == .orderedSame }) {
+            return "Already watching \(slug)."
+        }
+
+        let title = sbomCatalog.repoEntry(for: slug)?.title ?? slug.split(separator: "/").last.map(String.init) ?? slug
+        let bundled = sbomCatalog.bundledSnapshots[slug]
+        refreshingRepoSlugs.insert(slug)
+        defer { refreshingRepoSlugs.remove(slug) }
+
+        let result = await GitHubSbomClient.fetchLatestDiff(repoSlug: slug, etag: nil)
+        let nowSec = Int64(Date().timeIntervalSince1970)
+
+        switch result {
+        case .updated(let snapshot, let etag):
+            let repo = WatchedRepo(
+                slug: slug,
+                title: title,
+                addedAtEpochSec: nowSec,
+                lastCheckedEpochSec: nowSec,
+                etag: etag,
+                latestSnapshot: snapshot,
+                lastError: nil,
+                hasUnreadRelease: false
+            )
+            watchedRepos.insert(repo, at: 0)
+            persistedCache.watchedRepos = watchedRepos
+            accountStore.save(persistedCache)
+            statusBanner = "Watching \(slug)"
+            return nil
+
+        case .noSbomsPublished:
+            return "\(slug) doesn't publish release SBOMs yet."
+
+        case .repoNotFound:
+            return "Repository \(slug) was not found on GitHub."
+
+        case .rateLimited:
+            if let bundled {
+                let repo = WatchedRepo(
+                    slug: slug,
+                    title: title,
+                    addedAtEpochSec: nowSec,
+                    lastCheckedEpochSec: nowSec,
+                    etag: nil,
+                    latestSnapshot: bundled,
+                    lastError: nil,
+                    hasUnreadRelease: false
+                )
+                watchedRepos.insert(repo, at: 0)
+                persistedCache.watchedRepos = watchedRepos
+                accountStore.save(persistedCache)
+                statusBanner = "Watching \(slug) (cached snapshot)"
+                return nil
+            }
+            return "GitHub API rate limit reached. Try again later."
+
+        case .networkError(let msg):
+            if let bundled {
+                let repo = WatchedRepo(
+                    slug: slug,
+                    title: title,
+                    addedAtEpochSec: nowSec,
+                    lastCheckedEpochSec: nowSec,
+                    etag: nil,
+                    latestSnapshot: bundled,
+                    lastError: nil,
+                    hasUnreadRelease: false
+                )
+                watchedRepos.insert(repo, at: 0)
+                persistedCache.watchedRepos = watchedRepos
+                accountStore.save(persistedCache)
+                statusBanner = "Watching \(slug) (offline snapshot)"
+                return nil
+            }
+            return msg
+
+        case .notModified:
+            return nil
+        }
+    }
+
+    public func unwatchRepo(_ slug: String) {
+        watchedRepos.removeAll { $0.slug.caseInsensitiveCompare(slug) == .orderedSame }
+        persistedCache.watchedRepos = watchedRepos
+        accountStore.save(persistedCache)
+        statusBanner = "Stopped watching \(slug)"
+    }
+
+    public func markRepoRead(_ slug: String) {
+        guard let idx = watchedRepos.firstIndex(where: { $0.slug.caseInsensitiveCompare(slug) == .orderedSame }),
+              watchedRepos[idx].hasUnreadRelease else { return }
+        watchedRepos[idx].hasUnreadRelease = false
+        persistedCache.watchedRepos = watchedRepos
+        accountStore.save(persistedCache)
+    }
+
+    public func setRepoNotificationMode(_ mode: RepoNotificationMode) {
+        repoNotificationMode = mode
+        persistedCache.repoNotificationMode = mode
+        accountStore.save(persistedCache)
+        if mode != .off {
+            requestNotificationPermissionIfNotDetermined()
+        }
+    }
+
+    public func refreshWatchedRepos(force: Bool = false) async {
+        guard !watchedRepos.isEmpty else { return }
+        let nowSec = Int64(Date().timeIntervalSince1970)
+        let throttleSeconds: Int64 = 15 * 60
+
+        for idx in watchedRepos.indices {
+            let repo = watchedRepos[idx]
+            if !force,
+               let last = repo.lastCheckedEpochSec,
+               repo.latestSnapshot != nil,
+               (nowSec - last) < throttleSeconds {
+                continue
+            }
+            refreshingRepoSlugs.insert(repo.slug)
+            let result = await GitHubSbomClient.fetchLatestDiff(repoSlug: repo.slug, etag: repo.etag)
+            refreshingRepoSlugs.remove(repo.slug)
+
+            guard let currentIdx = watchedRepos.firstIndex(where: { $0.slug == repo.slug }) else { continue }
+            let checkedAt = Int64(Date().timeIntervalSince1970)
+
+            switch result {
+            case .updated(let snapshot, let etag):
+                let prevLatestTag = watchedRepos[currentIdx].latestSnapshot?.latestTag
+                let isNewRelease = prevLatestTag != nil && prevLatestTag != snapshot.latestTag
+                watchedRepos[currentIdx].etag = etag
+                watchedRepos[currentIdx].lastCheckedEpochSec = checkedAt
+                watchedRepos[currentIdx].latestSnapshot = snapshot
+                watchedRepos[currentIdx].lastError = nil
+                if isNewRelease {
+                    watchedRepos[currentIdx].hasUnreadRelease = true
+                    if repoNotificationMode == .allReleases ||
+                        (repoNotificationMode == .majorOnly && snapshot.counts.hasHighSeverity) {
+                        KeyturnNotificationManager.shared.showRepoReleaseNotification(
+                            repoSlug: repo.slug,
+                            diff: snapshot
+                        )
+                    }
+                }
+            case .notModified(let etag):
+                watchedRepos[currentIdx].etag = etag
+                watchedRepos[currentIdx].lastCheckedEpochSec = checkedAt
+                watchedRepos[currentIdx].lastError = nil
+            case .noSbomsPublished:
+                watchedRepos[currentIdx].lastCheckedEpochSec = checkedAt
+                watchedRepos[currentIdx].lastError = "No release SBOMs found"
+            case .repoNotFound:
+                watchedRepos[currentIdx].lastCheckedEpochSec = checkedAt
+                watchedRepos[currentIdx].lastError = "Repository not found"
+            case .rateLimited:
+                watchedRepos[currentIdx].lastError = watchedRepos[currentIdx].latestSnapshot == nil
+                    ? "GitHub rate limit reached — try again later"
+                    : nil
+            case .networkError(let msg):
+                watchedRepos[currentIdx].lastError = watchedRepos[currentIdx].latestSnapshot == nil
+                    ? msg
+                    : nil
+            }
+        }
+        persistedCache.watchedRepos = watchedRepos
+        accountStore.save(persistedCache)
     }
 
     public func rawChainForSelectedLedger() -> String? {

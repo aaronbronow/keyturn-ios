@@ -15,17 +15,22 @@ private struct DiscoveredNode: Identifiable {
     let url: String
 }
 
+#if DEBUG
 private let discoveryCandidates: [DiscoveredNode] = [
     DiscoveredNode(label: "Keyturn NodeSim (Tailscale)", url: "https://ubuntu-dev.seagull-fahrenheit.ts.net"),
     DiscoveredNode(label: "Keyturn NodeSim (Tailscale IP)", url: "http://100.108.40.3:8090"),
     DiscoveredNode(label: "Local Keyturn Switchboard", url: "http://100.114.84.122:8080"),
 ]
+#else
+private let discoveryCandidates: [DiscoveredNode] = []
+#endif
 
 /// Headerless sharp-cornered Windows Mobile Metro scan modal matching Android's AddAccountDialog.kt.
 public struct AddAccountSheet: View {
     let onDismiss: () -> Void
     let onSubmitPayload: (String) -> Void
     let onSubmitManual: (String, String, String) -> Void
+    let onWatchRepo: () -> Void
 
     @State private var currentPane: AddAccountPane = .tileList
     @State private var isForward = true
@@ -122,6 +127,13 @@ public struct AddAccountSheet: View {
                 title: "Discover on Network",
                 subtitle: "Find Keyturn servers on LAN or Tailscale",
                 action: { navigate(to: .discoverNetwork) }
+            )
+            MetroTileRow(
+                symbol: "shippingbox",
+                tileColor: ZunePalette.magenta.opacity(0.85),
+                title: "Watch Repo (SBOM)",
+                subtitle: "Follow GitHub release SBOM semver diffs",
+                action: onWatchRepo
             )
         }
     }

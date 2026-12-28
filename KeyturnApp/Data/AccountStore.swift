@@ -92,6 +92,9 @@ public struct PersistedAppState: Codable, Sendable {
     public var seenRuleKeys: Set<String>
     public var enabledRuleIds: Set<String>
     public var ignoredFingerprints: [String: Int64]
+    public var hasCompletedWelcome: Bool
+    public var watchedRepos: [WatchedRepo]
+    public var repoNotificationMode: RepoNotificationMode
 
     public static let defaultEnabledRules: Set<String> = [
         "notify-agent-birth",
@@ -105,7 +108,10 @@ public struct PersistedAppState: Codable, Sendable {
         ruleCursors: [String: Int] = [:],
         seenRuleKeys: Set<String> = [],
         enabledRuleIds: Set<String> = defaultEnabledRules,
-        ignoredFingerprints: [String: Int64] = [:]
+        ignoredFingerprints: [String: Int64] = [:],
+        hasCompletedWelcome: Bool = false,
+        watchedRepos: [WatchedRepo] = [],
+        repoNotificationMode: RepoNotificationMode = .off
     ) {
         self.accounts = accounts
         self.ledgers = ledgers
@@ -113,6 +119,34 @@ public struct PersistedAppState: Codable, Sendable {
         self.seenRuleKeys = seenRuleKeys
         self.enabledRuleIds = enabledRuleIds
         self.ignoredFingerprints = ignoredFingerprints
+        self.hasCompletedWelcome = hasCompletedWelcome
+        self.watchedRepos = watchedRepos
+        self.repoNotificationMode = repoNotificationMode
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case accounts
+        case ledgers
+        case ruleCursors
+        case seenRuleKeys
+        case enabledRuleIds
+        case ignoredFingerprints
+        case hasCompletedWelcome
+        case watchedRepos
+        case repoNotificationMode
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.accounts = try c.decodeIfPresent([OtpAccount].self, forKey: .accounts) ?? []
+        self.ledgers = try c.decodeIfPresent([PairedLedger].self, forKey: .ledgers) ?? []
+        self.ruleCursors = try c.decodeIfPresent([String: Int].self, forKey: .ruleCursors) ?? [:]
+        self.seenRuleKeys = try c.decodeIfPresent(Set<String>.self, forKey: .seenRuleKeys) ?? []
+        self.enabledRuleIds = try c.decodeIfPresent(Set<String>.self, forKey: .enabledRuleIds) ?? Self.defaultEnabledRules
+        self.ignoredFingerprints = try c.decodeIfPresent([String: Int64].self, forKey: .ignoredFingerprints) ?? [:]
+        self.hasCompletedWelcome = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedWelcome) ?? false
+        self.watchedRepos = try c.decodeIfPresent([WatchedRepo].self, forKey: .watchedRepos) ?? []
+        self.repoNotificationMode = try c.decodeIfPresent(RepoNotificationMode.self, forKey: .repoNotificationMode) ?? .off
     }
 }
 

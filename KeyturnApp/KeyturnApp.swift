@@ -41,13 +41,20 @@ struct KeyturnApp: App {
                     }
                     KeyturnNotificationManager.shared.onBackgroundRefreshRequested = { [viewModel] in
                         await viewModel.syncAllPairedLedgers()
+                        await viewModel.refreshWatchedRepos(force: true)
                     }
                     viewModel.refreshNotificationPermission()
                     KeyturnNotificationManager.shared.scheduleBackgroundRefresh()
+                    if viewModel.hasCompletedWelcome {
+                        Task { await viewModel.refreshWatchedRepos(force: false) }
+                    }
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         viewModel.refreshNotificationPermission()
+                        if viewModel.hasCompletedWelcome {
+                            Task { await viewModel.refreshWatchedRepos(force: false) }
+                        }
                     }
                 }
         }
