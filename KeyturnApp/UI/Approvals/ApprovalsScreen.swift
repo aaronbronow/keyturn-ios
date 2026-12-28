@@ -34,7 +34,7 @@ public struct ApprovalsScreen: View {
                         Text("No pending approvals")
                             .font(.system(size: 22, weight: .light))
                             .foregroundStyle(ZunePalette.inkPrimary)
-                        Text("When a paired server, policy gate, or timed lock requests sign-off, it will appear here with a live countdown.")
+                        Text("Public repos in Activity are watched passively. When a paired server, policy gate, or timed lock requests sign-off, it will appear here with a live countdown.")
                             .font(.system(size: 14, weight: .light))
                             .foregroundStyle(ZunePalette.inkMuted)
 

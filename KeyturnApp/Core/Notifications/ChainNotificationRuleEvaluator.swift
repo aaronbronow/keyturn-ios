@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ChainNotificationRule: Sendable {
+public struct ChainNotificationRule: @unchecked Sendable {
     public let id: String
     public let enabled: Bool
     public let ledgers: [String]
@@ -47,8 +47,6 @@ public struct ChainNotificationRule: Sendable {
         )
     }
 }
-
-extension ChainNotificationRule: @unchecked Sendable {}
 
 public struct ChainNotificationEvent: Identifiable, Equatable, Sendable {
     public var id: String { "\(ruleId)::\(metaHash)" }

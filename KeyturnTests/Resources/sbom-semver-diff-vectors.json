@@ -1,0 +1,168 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "spdx-full-spectrum",
+      "description": "SPDX diff covering downgrade, major, removed, added, minor, patch, and non-semver other",
+      "prevSbom": {
+        "spdxVersion": "SPDX-2.3",
+        "packages": [
+          {
+            "name": "github.com/acme/downgraded",
+            "versionInfo": "v2.4.0",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/downgraded@v2.4.0" }]
+          },
+          {
+            "name": "github.com/acme/major",
+            "versionInfo": "v1.9.2",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/major@v1.9.2" }]
+          },
+          {
+            "name": "github.com/acme/removed",
+            "versionInfo": "v1.0.0",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/removed@v1.0.0" }]
+          },
+          {
+            "name": "github.com/acme/minor",
+            "versionInfo": "v0.4.1",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/minor@v0.4.1" }]
+          },
+          {
+            "name": "github.com/acme/patch",
+            "versionInfo": "v3.2.1",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/patch@v3.2.1" }]
+          },
+          {
+            "name": "github.com/acme/sha",
+            "versionInfo": "abc1234",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/sha@abc1234" }]
+          },
+          {
+            "name": "github.com/acme/unchanged",
+            "versionInfo": "v1.2.3",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/unchanged@v1.2.3" }]
+          }
+        ]
+      },
+      "latestSbom": {
+        "spdxVersion": "SPDX-2.3",
+        "packages": [
+          {
+            "name": "github.com/acme/downgraded",
+            "versionInfo": "v2.3.9",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/downgraded@v2.3.9" }]
+          },
+          {
+            "name": "github.com/acme/major",
+            "versionInfo": "v2.0.0",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/major@v2.0.0" }]
+          },
+          {
+            "name": "github.com/acme/added",
+            "versionInfo": "v1.1.0",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/added@v1.1.0" }]
+          },
+          {
+            "name": "github.com/acme/minor",
+            "versionInfo": "v0.5.0",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/minor@v0.5.0" }]
+          },
+          {
+            "name": "github.com/acme/patch",
+            "versionInfo": "v3.2.2",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/patch@v3.2.2" }]
+          },
+          {
+            "name": "github.com/acme/sha",
+            "versionInfo": "def5678",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/sha@def5678" }]
+          },
+          {
+            "name": "github.com/acme/unchanged",
+            "versionInfo": "v1.2.3",
+            "externalRefs": [{ "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/acme/unchanged@v1.2.3" }]
+          }
+        ]
+      },
+      "expectedFormat": "SPDX",
+      "expectedCounts": {
+        "downgrade": 1,
+        "major": 1,
+        "removed": 1,
+        "added": 1,
+        "minor": 1,
+        "patch": 1,
+        "other": 1
+      },
+      "expectedOrder": [
+        "downgrade",
+        "major",
+        "removed",
+        "added",
+        "minor",
+        "patch",
+        "other"
+      ]
+    },
+    {
+      "id": "cyclonedx-zero-change",
+      "description": "CycloneDX identical SBOMs produce zero changes",
+      "prevSbom": {
+        "bomFormat": "CycloneDX",
+        "components": [
+          { "name": "caddy", "version": "2.11.8", "purl": "pkg:golang/github.com/caddyserver/caddy@v2.11.8" }
+        ]
+      },
+      "latestSbom": {
+        "bomFormat": "CycloneDX",
+        "components": [
+          { "name": "caddy", "version": "2.11.8", "purl": "pkg:golang/github.com/caddyserver/caddy@v2.11.8" }
+        ]
+      },
+      "expectedFormat": "CycloneDX",
+      "expectedCounts": {
+        "downgrade": 0,
+        "major": 0,
+        "removed": 0,
+        "added": 0,
+        "minor": 0,
+        "patch": 0,
+        "other": 0
+      },
+      "expectedOrder": []
+    },
+    {
+      "id": "intoto-wrapped-spdx",
+      "description": "in-toto attestation predicate unwrap into SPDX",
+      "prevSbom": {
+        "_type": "https://in-toto.io/Statement/v0.1",
+        "predicate": {
+          "spdxVersion": "SPDX-2.3",
+          "packages": [
+            { "name": "compose-cli", "versionInfo": "5.8.0" }
+          ]
+        }
+      },
+      "latestSbom": {
+        "_type": "https://in-toto.io/Statement/v0.1",
+        "predicate": {
+          "spdxVersion": "SPDX-2.3",
+          "packages": [
+            { "name": "compose-cli", "versionInfo": "5.8.1" }
+          ]
+        }
+      },
+      "expectedFormat": "SPDX",
+      "expectedCounts": {
+        "downgrade": 0,
+        "major": 0,
+        "removed": 0,
+        "added": 0,
+        "minor": 0,
+        "patch": 1,
+        "other": 0
+      },
+      "expectedOrder": ["patch"]
+    }
+  ]
+}

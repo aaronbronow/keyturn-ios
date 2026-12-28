@@ -135,6 +135,35 @@ public final class KeyturnNotificationManager: NSObject, UNUserNotificationCente
         UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
     }
 
+    public func showRepoReleaseNotification(repoSlug: String, diff: SbomRepoDiffSnapshot) {
+        let content = UNMutableNotificationContent()
+        content.title = "\(repoSlug) \(diff.latestTag)"
+        let summary: String
+        if diff.counts.totalChanges == 0 {
+            summary = "New release \(diff.prevTag) → \(diff.latestTag) with no dependency changes."
+        } else {
+            var parts: [String] = []
+            if diff.counts.downgrade > 0 { parts.append("\(diff.counts.downgrade) downgrade") }
+            if diff.counts.major > 0 { parts.append("\(diff.counts.major) major") }
+            if diff.counts.minor > 0 { parts.append("\(diff.counts.minor) minor") }
+            if diff.counts.patch > 0 { parts.append("\(diff.counts.patch) patch") }
+            if diff.counts.added > 0 { parts.append("+\(diff.counts.added)") }
+            if diff.counts.removed > 0 { parts.append("-\(diff.counts.removed)") }
+            summary = "\(diff.prevTag) → \(diff.latestTag): " + parts.joined(separator: " · ")
+        }
+        content.body = summary
+        content.categoryIdentifier = Self.categoryStatus
+        content.interruptionLevel = diff.counts.hasHighSeverity ? .active : .passive
+        content.sound = diff.counts.hasHighSeverity ? .default : nil
+        content.userInfo = ["repo_slug": repoSlug, "latest_tag": diff.latestTag]
+        let req = UNNotificationRequest(
+            identifier: "repo:\(repoSlug):\(diff.latestTag)",
+            content: content,
+            trigger: nil
+        )
+        UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
+    }
+
     public func scheduleBackgroundRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: Self.bgRefreshTaskId)
         request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)

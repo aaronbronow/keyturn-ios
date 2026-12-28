@@ -1,6 +1,7 @@
 import Foundation
 
-public struct YamlChainBlock: Identifiable, Sendable {
+// Values inside dataFields/metaFields are immutable after construction (String/Int/Double/Bool/Array/Dict/NSNull).
+public struct YamlChainBlock: Identifiable, @unchecked Sendable {
     public var id: String { "\(index):\(metaHash)" }
     public let index: Int
     public let rawDataDoc: String
@@ -58,9 +59,6 @@ public struct YamlChainBlock: Identifiable, Sendable {
         return parts.joined(separator: " · ")
     }
 }
-
-// Values inside dataFields/metaFields are immutable after construction (String/Int/Double/Bool/Array/Dict/NSNull).
-extension YamlChainBlock: @unchecked Sendable {}
 
 public struct YamlChainVerification: Equatable, Sendable {
     public let valid: Bool

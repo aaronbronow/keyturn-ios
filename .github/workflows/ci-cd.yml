@@ -2,28 +2,33 @@ name: "iOS CI/CD (Test, Archive & TestFlight)"
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "dev" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "dev" ]
   workflow_dispatch:
 
 jobs:
   build-and-test:
-    name: "XcodeGen & Simulator Tests (surf-ai)"
-    runs-on: [self-hosted, macOS, ARM64, m2]
+    name: "XcodeGen & Simulator Tests"
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Generate Xcode Project
-        run: /opt/homebrew/bin/xcodegen generate
+      - name: Ensure XcodeGen Installed
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
 
-      - name: Run Unit & UI Tests on iOS Simulator
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Run Unit Tests on iOS Simulator
         run: |
-          xcrun simctl boot "iPhone 18 Pro" 2>/dev/null || true
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ips=[dev for r,devs in d.items() if "iOS" in r for dev in devs if "iPhone" in dev["name"] and dev.get("isAvailable")]; print(ips[-1]["udid"])')
+          echo "Using simulator UDID: $SIM_ID"
+          xcrun simctl boot "$SIM_ID" 2>/dev/null || true
           xcodebuild -project KeyturnApp.xcodeproj \
             -scheme KeyturnApp \
-            -destination "platform=iOS Simulator,name=iPhone 18 Pro" \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
             -only-testing:KeyturnTests \
             CODE_SIGNING_ALLOWED=NO \
             test
@@ -31,14 +36,17 @@ jobs:
   deploy-testflight:
     name: "Archive & Upload to TestFlight"
     needs: build-and-test
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, macOS, ARM64, m2]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Ensure XcodeGen Installed
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+
       - name: Generate Xcode Project
-        run: /opt/homebrew/bin/xcodegen generate
+        run: xcodegen generate
 
       - name: Build Unsigned Archive
         run: |
@@ -47,6 +55,7 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath build/KeyturnApp.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_ALLOWED=NO \
             archive
 
@@ -85,4 +94,7 @@ jobs:
             -authenticationKeyPath /tmp/AuthKey_${ASC_KEY_ID}.p8 \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          rm -f /tmp/AuthKey_${ASC_KEY_ID}.p8 /tmp/ExportOptions.plist
+
+      - name: Shred Ephemeral ASC Key & Export Plist
+        if: always()
+        run: rm -f /tmp/AuthKey_*.p8 /tmp/ExportOptions.plist

@@ -16,10 +16,15 @@ public struct SettingsScreen: View {
     let identity: DeviceIdentity?
     let accounts: [OtpAccount]
     let ledgers: [PairedLedger]
+    let watchedRepos: [WatchedRepo]
+    let repoNotificationMode: RepoNotificationMode
     let enabledRuleIds: Set<String>
     let needsNotificationPermission: Bool
     let onDeleteAccount: (String) -> Void
     let onDeleteLedger: (String) -> Void
+    let onUnwatchRepo: (String) -> Void
+    let onOpenWatchRepo: () -> Void
+    let onSetRepoNotificationMode: (RepoNotificationMode) -> Void
     let onToggleRule: (String) -> Void
     let onRequestNotificationPermission: () -> Void
     let onCopyIdentity: (String) -> Void
@@ -104,10 +109,80 @@ public struct SettingsScreen: View {
                     Rectangle().fill(ZunePalette.hairline).frame(height: 1)
                 }
 
+                sectionHeader("Watched repositories (SBOM)", subtitle: "\(watchedRepos.count) followed")
+                    .padding(.top, 8)
+
+                if watchedRepos.isEmpty {
+                    Text("No public repositories watched yet.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(ZunePalette.inkMuted)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                } else {
+                    ForEach(watchedRepos) { repo in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(repo.slug)
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(ZunePalette.inkPrimary)
+                                if let snap = repo.latestSnapshot {
+                                    Text("\(snap.prevTag) → \(snap.latestTag) · \(snap.sbomFormat)")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(ZunePalette.inkMuted)
+                                } else {
+                                    Text(repo.lastError ?? "Pending check")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(ZunePalette.inkMuted)
+                                }
+                            }
+                            Spacer()
+                            Button {
+                                onUnwatchRepo(repo.slug)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(ZunePalette.denyRed)
+                                    .padding(8)
+                            }
+                            .accessibilityLabel("Unwatch \(repo.slug)")
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        Rectangle().fill(ZunePalette.hairline).frame(height: 1)
+                    }
+                }
+
+                Button("Add repository", action: onOpenWatchRepo)
+                    .buttonStyle(ZuneOutlineButtonStyle(borderColor: ZunePalette.hairline, foreground: ZunePalette.inkPrimary))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+
+                Rectangle().fill(ZunePalette.hairline).frame(height: 1)
+
                 sectionHeader("Notifications & local rules", subtitle: "Evaluated on-device after hash verification")
                     .padding(.top, 8)
 
                 VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Repo release alerts")
+                            .font(.system(size: 14))
+                            .foregroundStyle(ZunePalette.inkPrimary)
+                        HStack(spacing: 8) {
+                            ForEach(RepoNotificationMode.allCases, id: \.self) { mode in
+                                let active = repoNotificationMode == mode
+                                Button(mode.label) {
+                                    onSetRepoNotificationMode(mode)
+                                }
+                                .font(.system(size: 12, weight: active ? .semibold : .regular))
+                                .foregroundStyle(active ? Color.white : ZunePalette.inkMuted)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(active ? ZunePalette.magenta : Color.clear)
+                                .overlay(Rectangle().stroke(active ? ZunePalette.magenta : ZunePalette.hairline, lineWidth: 1))
+                            }
+                        }
+                    }
+                    .padding(.bottom, 6)
+
                     if needsNotificationPermission {
                         Button("Enable approval notifications", action: onRequestNotificationPermission)
                             .buttonStyle(ZuneOutlineButtonStyle(borderColor: ZunePalette.orange, foreground: ZunePalette.orange))
